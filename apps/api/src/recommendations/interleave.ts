@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { Algorithm, Candidate } from './recommend-score.js'
+import type { Algorithm, Candidate, Reason } from './recommend-score.js'
 
 // Team-draft interleaving (Radlinski et al., 2008): two scorers take turns giving their best card
 // not on the shelf yet, the one behind in picks going first and a coin deciding ties, so neither
@@ -7,9 +7,9 @@ import type { Algorithm, Candidate } from './recommend-score.js'
 // session whose taps went more to one scorer's cards is a win for it. It needs ten to a hundred
 // times fewer sessions than an A/B test of the same two scorers (docs/recsys/experiments.md).
 
-type Ranked<T extends Candidate> = { candidate: T; reason: string }[]
+type Ranked<T extends Candidate> = { candidate: T; reason: Reason }[]
 type Team<T extends Candidate> = { algorithm: Algorithm; ranked: Ranked<T> }
-type Drafted<T extends Candidate> = { candidate: T; reason: string; algorithm: Algorithm }
+type Drafted<T extends Candidate> = { candidate: T; reason: Reason; algorithm: Algorithm }
 
 const normalize = (value: string) => value.toLowerCase().replace(/ё/g, 'е').trim()
 

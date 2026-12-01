@@ -21,6 +21,7 @@ import {
   type Interest,
   type Profile,
   rankCandidates,
+  reasonText,
 } from './recommend-score.js'
 import type { RecommendationEventsInput, RecommendationsQuery } from './recommendations.schemas.js'
 
@@ -284,7 +285,8 @@ export class RecommendationsService implements OnApplicationBootstrap {
       rating: candidate.rating,
       address: (candidate.row.address as string | null) ?? null,
       discountPercent: candidate.discountPercent,
-      reason,
+      reason: reasonText(reason),
+      why: reason,
       requestId,
       algorithm,
     }))

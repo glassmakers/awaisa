@@ -662,6 +662,10 @@ msgstr "{index}/{total}"
 msgid "{kind} · {address}. Prices, specialists and online booking, no calls."
 msgstr "{kind} · {address}. Баалар, усталар жана чалуусуз онлайн жазылуу."
 
+#: src/features/forYou/lib/reasons.ts
+msgid "{km} km"
+msgstr "{km} км"
+
 #: src/shared/ui/DateField/DateField.tsx
 msgid "{label}: remove the date"
 msgstr "{label}: күндү алып салуу"
@@ -709,6 +713,10 @@ msgstr "{mastersCount, plural, one {уста} other {уста}}"
 #: src/app/[lang]/u/[id]/story/route.tsx
 msgid "{medals, plural, one {medal} other {medals}}"
 msgstr "{medals, plural, one {медаль} other {медаль}}"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "{meters} m"
+msgstr "{meters} м"
 
 #: src/views/manage/ui/Hours/HoursSheet.tsx
 msgid "{minutes} min"
@@ -1648,6 +1656,10 @@ msgstr "Каттоо күбөлүгүндөгүдөй жана ККМ карто
 msgid "as the system"
 msgstr "системадагыдай"
 
+#: src/features/forYou/lib/reasons.ts
+msgid "As usual"
+msgstr "Адаттагыдай"
+
 #: src/views/business/ui/Place/QuestionsSection.tsx
 msgid "Ask a question"
 msgstr "Суроо берүү"
@@ -1814,6 +1826,11 @@ msgstr "Барбершоптор"
 msgid "Barbershops in Bishkek: prices and online booking"
 msgstr "Бишкектеги барбершоптор: баалар жана онлайн жазылуу"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "beard"
+msgstr "сакал"
+
 #: src/features/forYou/lib/preferences.ts
 msgid "Beard"
 msgstr "Сакал"
@@ -1825,6 +1842,10 @@ msgstr "Сулуулук салондору"
 #: src/views/catalog/config/kindSeo.ts
 msgid "Beauty salons in Bishkek: prices and online booking"
 msgstr "Бишкектеги сулуулук салондору: баалар жана онлайн жазылуу"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Been here"
+msgstr "Келгенсиз"
 
 #: src/views/manage/ui/ClientSheet/BirthdayField.tsx
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
@@ -2168,6 +2189,11 @@ msgstr "Тыныгуу {duration}"
 #: src/views/manage/ui/Services/ServiceDialog.tsx
 msgid "Break after"
 msgstr "Кийин тыныгуу"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "brows"
+msgstr "каш"
 
 #: src/widgets/HeaderSearch/HeaderSearch.tsx
 msgid "Brows"
@@ -2842,6 +2868,11 @@ msgstr "Жабык"
 #: src/entities/profile/ui/Achievements.tsx
 msgid "closest: {names}"
 msgstr "эң жакыны: {names}"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "colour"
+msgstr "боёо"
 
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 msgid "Colour"
@@ -3531,9 +3562,14 @@ msgstr "Төлөнүүчү"
 msgid "due <0>{0}</0>"
 msgstr "төлөнүүчү <0>{0}</0>"
 
+#: src/features/forYou/lib/reasons.ts
 #: src/views/bookings/BookingsPage.tsx
 msgid "Due again"
 msgstr "Кайра убагы келди"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Due again · {weeks} wk"
+msgstr "Убагы келди · {weeks} апта"
 
 #: src/views/booking/ui/BookingSummary/BookingSummary.tsx
 #: src/views/manage/ui/Services/ServiceDialog.tsx
@@ -3741,6 +3777,11 @@ msgstr "Уят мазмун"
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
 msgid "Extend by hand"
 msgstr "Кол менен узартуу"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "face"
+msgstr "бет"
 
 #: src/features/forYou/lib/preferences.ts
 msgid "Facial care"
@@ -4225,6 +4266,11 @@ msgstr "Чач жана сакал"
 msgid "haircut today"
 msgstr "бүгүн чач кырктыруу"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "haircuts"
+msgstr "чач кыркуу"
+
 #: src/features/forYou/lib/preferences.ts
 msgid "Haircuts"
 msgstr "Чач кырктыруу"
@@ -4248,6 +4294,11 @@ msgstr "Эскертме бар"
 #: src/widgets/DayStrip/DayStrip.tsx
 msgid "has unclosed visits"
 msgstr "жабылбаган визиттер бар"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "health"
+msgstr "ден соолук"
 
 #: src/features/forYou/lib/preferences.ts
 #: src/shared/config/platform.ts
@@ -4961,6 +5012,11 @@ msgstr "Белгиленди: келди"
 msgid "Marketing"
 msgstr "Жарнама"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "massage"
+msgstr "массаж"
+
 #: src/views/leaderboard/config/boards.ts
 #: src/widgets/HeaderSearch/HeaderSearch.tsx
 msgid "Massage"
@@ -5264,6 +5320,11 @@ msgstr "Тырмак студиялары"
 msgid "Nail studios in Bishkek: manicure, pedicure and extensions, prices, reviewed specialists and free times. Book online, no calls."
 msgstr "Бишкектеги тырмак студиялары: маникюр, педикюр жана узартуу, баалар, пикирлүү усталар жана бош убакыт. Онлайн жазылыңыз, чалуусуз."
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "nails"
+msgstr "тырмак"
+
 #: src/views/leaderboard/config/boards.ts
 msgid "Nails"
 msgstr "Тырмактар"
@@ -5312,10 +5373,15 @@ msgstr "Аты сакталды"
 msgid "Name, for example “Men’s haircut”"
 msgstr "Аталышы, мисалы «Эркектердин чач кыркуусу»"
 
+#: src/features/forYou/lib/reasons.ts
 #: src/features/forYou/ui/PreferencesSheet.tsx
 #: src/views/bookings/ui/AccountSettings/AccountSettings.tsx
 msgid "Nearby"
 msgstr "Жакын"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Nearby · {distance}"
+msgstr "Жакын · {distance}"
 
 #: src/widgets/Header/Header.tsx
 msgid "nearby on the map"
@@ -5434,6 +5500,10 @@ msgstr "Жаңы баракча"
 #: src/views/manage/ui/LoyaltyTab/PlanSheet.tsx
 msgid "New pass"
 msgstr "Жаңы абонемент"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "New place"
+msgstr "Жаңы жай"
 
 #: src/views/manage/ui/PageTab/PageInsights.tsx
 #: src/views/manage/ui/PromotionsTab/PromotionSheet.tsx
@@ -6885,6 +6955,11 @@ msgctxt "caption: services people often pick"
 msgid "Popular"
 msgstr "Көп тандашат"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation reason"
+msgid "Popular"
+msgstr "Көп тандашат"
+
 #: src/views/manage/ui/Services/ServiceDialog.tsx
 msgctxt "service flag, feminine"
 msgid "Popular"
@@ -7214,6 +7289,10 @@ msgstr "Баа"
 #: src/views/catalog/ui/CatalogSkeleton/CatalogSkeleton.tsx
 msgid "Rating ›"
 msgstr "Рейтинг ›"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Rating {rating}"
+msgstr "Рейтинг {rating}"
 
 #: src/views/insights/config/labels.ts
 msgid "Rating in a review"
@@ -8335,6 +8414,10 @@ msgstr "Кирүү үчүн телефон"
 msgid "Signed in"
 msgstr "Киришти"
 
+#: src/features/forYou/lib/reasons.ts
+msgid "Similar"
+msgstr "Окшош"
+
 #: src/views/business/ui/Place/SimilarPlaces.tsx
 msgid "Similar places"
 msgstr "Окшош жайлар"
@@ -8774,6 +8857,11 @@ msgstr "«Төлөө» баскычын басышты"
 #: src/views/insights/config/labels.ts
 msgid "Tapped in a notification"
 msgstr "Билдирмеде басышты"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "tattoo"
+msgstr "тату"
 
 #: src/features/forYou/lib/preferences.ts
 #: src/views/leaderboard/config/boards.ts
@@ -9387,6 +9475,7 @@ msgid "Today {time}"
 msgstr "Бүгүн {time}"
 
 #: src/entities/offer/ui/OfferCard/OfferCard.tsx
+#: src/features/forYou/lib/reasons.ts
 #: src/views/booking/BookingPage.tsx
 #: src/views/map/ui/PlaceRow.tsx
 msgid "Today from {time}"
@@ -9416,6 +9505,7 @@ msgstr "Эртең"
 msgid "Tomorrow {time}"
 msgstr "Эртең {time}"
 
+#: src/features/forYou/lib/reasons.ts
 #: src/views/booking/BookingPage.tsx
 #: src/views/map/ui/PlaceRow.tsx
 msgid "Tomorrow from {time}"
@@ -9844,6 +9934,11 @@ msgstr "Ушундай каалайт"
 #: src/views/manage/ui/StockTab/StockItemSheet.tsx
 msgid "Warn at"
 msgstr "Качан эскертүү"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "waxing"
+msgstr "депиляция"
 
 #: src/app/[lang]/error.tsx
 msgid "We couldn't load the page. Try again in a minute - your bookings are safe."
@@ -10399,6 +10494,14 @@ msgstr "Телефонуңуз"
 msgid "Your phone will ask for permission. Or skip it and choose a district."
 msgstr "Телефон уруксат сурайт. Уруксатсыз да болот: районду тандаңыз."
 
+#: src/features/forYou/lib/reasons.ts
+msgid "Your pick"
+msgstr "Тандооңуз"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Your pick · {kind}"
+msgstr "Тандооңуз · {kind}"
+
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
 msgid "Your plan"
 msgstr "Сиздин тариф"
@@ -10430,6 +10533,10 @@ msgstr "Сиздин пикирлер"
 #: src/features/rateVisit/ui/RateVisitForm/RateVisitForm.tsx
 msgid "Your shot {number}"
 msgstr "Сиздин сүрөт {number}"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Your usual"
+msgstr "Адатыңыз"
 
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 msgid "your-handle"

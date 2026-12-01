@@ -656,6 +656,10 @@ msgstr "{index} of {total}"
 msgid "{kind} · {address}. Prices, specialists and online booking, no calls."
 msgstr "{kind} · {address}. Prices, specialists and online booking, no calls."
 
+#: src/features/forYou/lib/reasons.ts
+msgid "{km} km"
+msgstr "{km} km"
+
 #: src/shared/ui/DateField/DateField.tsx
 msgid "{label}: remove the date"
 msgstr "{label}: remove the date"
@@ -703,6 +707,10 @@ msgstr "{mastersCount, plural, one {specialist} other {specialists}}"
 #: src/app/[lang]/u/[id]/story/route.tsx
 msgid "{medals, plural, one {medal} other {medals}}"
 msgstr "{medals, plural, one {medal} other {medals}}"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "{meters} m"
+msgstr "{meters} m"
 
 #: src/views/manage/ui/Hours/HoursSheet.tsx
 msgid "{minutes} min"
@@ -1642,6 +1650,10 @@ msgstr "As in the registration certificate and the cash register card."
 msgid "as the system"
 msgstr "as the system"
 
+#: src/features/forYou/lib/reasons.ts
+msgid "As usual"
+msgstr "As usual"
+
 #: src/views/business/ui/Place/QuestionsSection.tsx
 msgid "Ask a question"
 msgstr "Ask a question"
@@ -1808,6 +1820,11 @@ msgstr "Barbershops"
 msgid "Barbershops in Bishkek: prices and online booking"
 msgstr "Barbershops in Bishkek: prices and online booking"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "beard"
+msgstr "beard"
+
 #: src/features/forYou/lib/preferences.ts
 msgid "Beard"
 msgstr "Beard"
@@ -1819,6 +1836,10 @@ msgstr "Beauty salons"
 #: src/views/catalog/config/kindSeo.ts
 msgid "Beauty salons in Bishkek: prices and online booking"
 msgstr "Beauty salons in Bishkek: prices and online booking"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Been here"
+msgstr "Been here"
 
 #: src/views/manage/ui/ClientSheet/BirthdayField.tsx
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
@@ -2162,6 +2183,11 @@ msgstr "Break {duration}"
 #: src/views/manage/ui/Services/ServiceDialog.tsx
 msgid "Break after"
 msgstr "Break after"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "brows"
+msgstr "brows"
 
 #: src/widgets/HeaderSearch/HeaderSearch.tsx
 msgid "Brows"
@@ -2836,6 +2862,11 @@ msgstr "Closed"
 #: src/entities/profile/ui/Achievements.tsx
 msgid "closest: {names}"
 msgstr "closest: {names}"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "colour"
+msgstr "colour"
 
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 msgid "Colour"
@@ -3525,9 +3556,14 @@ msgstr "Due"
 msgid "due <0>{0}</0>"
 msgstr "due <0>{0}</0>"
 
+#: src/features/forYou/lib/reasons.ts
 #: src/views/bookings/BookingsPage.tsx
 msgid "Due again"
 msgstr "Due again"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Due again · {weeks} wk"
+msgstr "Due again · {weeks} wk"
 
 #: src/views/booking/ui/BookingSummary/BookingSummary.tsx
 #: src/views/manage/ui/Services/ServiceDialog.tsx
@@ -3735,6 +3771,11 @@ msgstr "Explicit content"
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
 msgid "Extend by hand"
 msgstr "Extend by hand"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "face"
+msgstr "face"
 
 #: src/features/forYou/lib/preferences.ts
 msgid "Facial care"
@@ -4219,6 +4260,11 @@ msgstr "Haircut and beard"
 msgid "haircut today"
 msgstr "haircut today"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "haircuts"
+msgstr "haircuts"
+
 #: src/features/forYou/lib/preferences.ts
 msgid "Haircuts"
 msgstr "Haircuts"
@@ -4242,6 +4288,11 @@ msgstr "Has a note"
 #: src/widgets/DayStrip/DayStrip.tsx
 msgid "has unclosed visits"
 msgstr "has unclosed visits"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "health"
+msgstr "health"
 
 #: src/features/forYou/lib/preferences.ts
 #: src/shared/config/platform.ts
@@ -4955,6 +5006,11 @@ msgstr "Marked: arrived"
 msgid "Marketing"
 msgstr "Marketing"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "massage"
+msgstr "massage"
+
 #: src/views/leaderboard/config/boards.ts
 #: src/widgets/HeaderSearch/HeaderSearch.tsx
 msgid "Massage"
@@ -5258,6 +5314,11 @@ msgstr "Nail studios"
 msgid "Nail studios in Bishkek: manicure, pedicure and extensions, prices, reviewed specialists and free times. Book online, no calls."
 msgstr "Nail studios in Bishkek: manicure, pedicure and extensions, prices, reviewed specialists and free times. Book online, no calls."
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "nails"
+msgstr "nails"
+
 #: src/views/leaderboard/config/boards.ts
 msgid "Nails"
 msgstr "Nails"
@@ -5306,10 +5367,15 @@ msgstr "Name saved"
 msgid "Name, for example “Men’s haircut”"
 msgstr "Name, for example “Men’s haircut”"
 
+#: src/features/forYou/lib/reasons.ts
 #: src/features/forYou/ui/PreferencesSheet.tsx
 #: src/views/bookings/ui/AccountSettings/AccountSettings.tsx
 msgid "Nearby"
 msgstr "Nearby"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Nearby · {distance}"
+msgstr "Nearby · {distance}"
 
 #: src/widgets/Header/Header.tsx
 msgid "nearby on the map"
@@ -5428,6 +5494,10 @@ msgstr "New page"
 #: src/views/manage/ui/LoyaltyTab/PlanSheet.tsx
 msgid "New pass"
 msgstr "New pass"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "New place"
+msgstr "New place"
 
 #: src/views/manage/ui/PageTab/PageInsights.tsx
 #: src/views/manage/ui/PromotionsTab/PromotionSheet.tsx
@@ -6879,6 +6949,11 @@ msgctxt "caption: services people often pick"
 msgid "Popular"
 msgstr "Popular"
 
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation reason"
+msgid "Popular"
+msgstr "Popular"
+
 #: src/views/manage/ui/Services/ServiceDialog.tsx
 msgctxt "service flag, feminine"
 msgid "Popular"
@@ -7208,6 +7283,10 @@ msgstr "Rating"
 #: src/views/catalog/ui/CatalogSkeleton/CatalogSkeleton.tsx
 msgid "Rating ›"
 msgstr "Rating ›"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Rating {rating}"
+msgstr "Rating {rating}"
 
 #: src/views/insights/config/labels.ts
 msgid "Rating in a review"
@@ -8329,6 +8408,10 @@ msgstr "Sign-in phone"
 msgid "Signed in"
 msgstr "Signed in"
 
+#: src/features/forYou/lib/reasons.ts
+msgid "Similar"
+msgstr "Similar"
+
 #: src/views/business/ui/Place/SimilarPlaces.tsx
 msgid "Similar places"
 msgstr "Similar places"
@@ -8768,6 +8851,11 @@ msgstr "Tapped “Pay”"
 #: src/views/insights/config/labels.ts
 msgid "Tapped in a notification"
 msgstr "Tapped in a notification"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "tattoo"
+msgstr "tattoo"
 
 #: src/features/forYou/lib/preferences.ts
 #: src/views/leaderboard/config/boards.ts
@@ -9381,6 +9469,7 @@ msgid "Today {time}"
 msgstr "Today {time}"
 
 #: src/entities/offer/ui/OfferCard/OfferCard.tsx
+#: src/features/forYou/lib/reasons.ts
 #: src/views/booking/BookingPage.tsx
 #: src/views/map/ui/PlaceRow.tsx
 msgid "Today from {time}"
@@ -9410,6 +9499,7 @@ msgstr "Tomorrow"
 msgid "Tomorrow {time}"
 msgstr "Tomorrow {time}"
 
+#: src/features/forYou/lib/reasons.ts
 #: src/views/booking/BookingPage.tsx
 #: src/views/map/ui/PlaceRow.tsx
 msgid "Tomorrow from {time}"
@@ -9838,6 +9928,11 @@ msgstr "Wants this look"
 #: src/views/manage/ui/StockTab/StockItemSheet.tsx
 msgid "Warn at"
 msgstr "Warn at"
+
+#: src/features/forYou/lib/reasons.ts
+msgctxt "recommendation kind"
+msgid "waxing"
+msgstr "waxing"
 
 #: src/app/[lang]/error.tsx
 msgid "We couldn't load the page. Try again in a minute - your bookings are safe."
@@ -10393,6 +10488,14 @@ msgstr "Your phone"
 msgid "Your phone will ask for permission. Or skip it and choose a district."
 msgstr "Your phone will ask for permission. Or skip it and choose a district."
 
+#: src/features/forYou/lib/reasons.ts
+msgid "Your pick"
+msgstr "Your pick"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Your pick · {kind}"
+msgstr "Your pick · {kind}"
+
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
 msgid "Your plan"
 msgstr "Your plan"
@@ -10424,6 +10527,10 @@ msgstr "Your reviews"
 #: src/features/rateVisit/ui/RateVisitForm/RateVisitForm.tsx
 msgid "Your shot {number}"
 msgstr "Your shot {number}"
+
+#: src/features/forYou/lib/reasons.ts
+msgid "Your usual"
+msgstr "Your usual"
 
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 msgid "your-handle"
