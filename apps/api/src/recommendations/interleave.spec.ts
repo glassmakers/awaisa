@@ -18,7 +18,8 @@ const card = (id: string, slug = `p-${id}`, name = `Услуга ${id}`): Candid
   rebookDays: null,
 })
 
-const ranked = (...ids: string[]) => ids.map((id) => ({ candidate: card(id), reason: id }))
+const ranked = (...ids: string[]) =>
+  ids.map((id) => ({ candidate: card(id), reason: { code: 'popular' as const } }))
 
 describe('teamDraft', () => {
   it('alternates the two scorers, the first pick by the coin, and skips cards already taken', () => {
@@ -37,7 +38,10 @@ describe('teamDraft', () => {
   })
 
   it('gives each scorer half the cards and keeps the shelf rules', () => {
-    const same = (id: string) => ({ candidate: card(id, 'one-place'), reason: '' })
+    const same = (id: string) => ({
+      candidate: card(id, 'one-place'),
+      reason: { code: 'popular' as const },
+    })
     const drafted = teamDraft(
       { algorithm: 'score-v2', ranked: [same('a'), same('b'), same('c'), ...ranked('d', 'e')] },
       { algorithm: 'score-v1', ranked: ranked('f', 'g', 'h') },

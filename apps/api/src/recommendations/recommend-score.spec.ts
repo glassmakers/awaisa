@@ -6,6 +6,7 @@ import {
   type Priority,
   type Profile,
   rankCandidates,
+  reasonText,
   scoreCandidate,
   trustedRating,
 } from './recommend-score.js'
@@ -56,7 +57,7 @@ describe('scoreCandidate', () => {
         visits: [{ serviceId: 's1', slug: 'barber', serviceName: 'Мужская стрижка', daysAgo: 5 }],
       }),
     )
-    expect(due?.reason).toMatch(/^Due again/)
+    expect(due?.reason.code).toBe('due_again')
     expect(due?.score ?? 0).toBeGreaterThan(fresh?.score ?? 0)
   })
 
@@ -66,7 +67,7 @@ describe('scoreCandidate', () => {
       profile({ interests: ['nails'] }),
     )
     const haircut = scoreCandidate(candidate(), profile({ interests: ['nails'] }))
-    expect(nails?.reason).toBe('Your pick · nails')
+    expect(nails?.reason).toEqual({ code: 'your_pick', kind: 'nails' })
     expect(nails?.score ?? 0).toBeGreaterThan(haircut?.score ?? 0)
   })
 
@@ -172,7 +173,7 @@ describe('rankCandidates reasons', () => {
       })
     const ranked = rankCandidates([1, 2, 3, 4].map(popularAndFree), profile())
     for (let index = 1; index < ranked.length; index += 1) {
-      expect(ranked[index]?.reason).not.toBe(ranked[index - 1]?.reason)
+      expect(ranked[index]?.reason).not.toEqual(ranked[index - 1]?.reason)
     }
   })
 })
@@ -198,7 +199,7 @@ describe('the service being chosen', () => {
     expect(ids[0]).toBe('nails-2')
     expect(ids).not.toContain('nails-1')
     expect(ids).not.toContain('beard')
-    expect(ranked[0]?.reason).toBe('Your pick · nails')
+    expect(ranked[0]?.reason).toEqual({ code: 'your_pick', kind: 'nails' })
     expect(ids.indexOf('brows')).toBeLessThan(ids.indexOf('kids'))
   })
 })
@@ -242,7 +243,7 @@ describe('Often booked with', () => {
     const plain = scoreCandidate(brows, profile({ focus: { serviceId: 'n1', name: 'Маникюр' } }))
     const lifted = scoreCandidate(brows, withAffinity)
     expect(lifted?.score).toBeGreaterThan(plain?.score ?? 0)
-    expect(lifted?.reasons).toContain('Often booked with manicure')
+    expect(lifted?.reasons).toContainEqual({ code: 'often_with', kind: 'nails' })
 
     const ignored = scoreCandidate(brows, { ...withAffinity, seen: { b1: 5 } })
     expect(ignored?.score).toBeLessThan(lifted?.score ?? 0)
@@ -271,7 +272,7 @@ describe('exploration', () => {
     const ranked = rankCandidates([...established, fresh], profile(), { limit: 6 })
     const index = ranked.findIndex((entry) => entry.candidate.serviceId === 'new')
     expect(index).toBe(3)
-    expect(ranked[index]?.reason).toBe('New place')
+    expect(ranked[index]?.reason).toEqual({ code: 'new_place' })
     expect(ranked).toHaveLength(6)
   })
 })
@@ -287,8 +288,8 @@ describe('score-v2', () => {
   it('counts the usual as due a week early, where score-v1 held it back', () => {
     // A 28-day cycle is due from day 24 (85%); at day 18 it is due within a week.
     const almost = profile({ visits: [visit(18)] })
-    expect(scoreCandidate(candidate(), almost, 'score-v1')?.reason).not.toMatch(/^Due again/)
-    expect(scoreCandidate(candidate(), almost)?.reason).toMatch(/^Due again/)
+    expect(scoreCandidate(candidate(), almost, 'score-v1')?.reason.code).not.toBe('due_again')
+    expect(scoreCandidate(candidate(), almost)?.reason.code).toBe('due_again')
     // Right after a visit it still steps back.
     const fresh = profile({ visits: [visit(3)] })
     expect(scoreCandidate(candidate(), fresh)?.score ?? 0).toBeLessThan(
@@ -303,7 +304,7 @@ describe('score-v2', () => {
       profile({ visits: [visit(12), visit(40), visit(70)] }),
     )
     expect(habit?.score ?? 0).toBeGreaterThan(once?.score ?? 0)
-    expect(habit?.reasons).toContain('Your usual')
+    expect(habit?.reasons).toContainEqual({ code: 'your_usual' })
   })
 
   it('keeps the client’s own place above the same name elsewhere', () => {
@@ -336,7 +337,7 @@ describe('score-v2', () => {
     const parent = profile({
       visits: [{ serviceId: 'kids', slug: 'barber', serviceName: 'Детская стрижка', daysAgo: 40 }],
     })
-    expect(scoreCandidate(kids, parent)?.reason).toMatch(/^Due again/)
+    expect(scoreCandidate(kids, parent)?.reason.code).toBe('due_again')
   })
 })
 
@@ -348,5 +349,19 @@ describe('score-v2 audience', () => {
       expect(scoreCandidate(candidate({ name }), men)).toBeNull()
     }
     expect(scoreCandidate(candidate({ name: 'Окрашивание корней' }), men)).not.toBeNull()
+  })
+})
+
+describe('reasonText', () => {
+  it('words each reason in English for events and stats', () => {
+    expect(reasonText({ code: 'due_again', weeks: 5 })).toBe('Due again · 5 wk')
+    expect(reasonText({ code: 'your_pick', kind: 'haircut' })).toBe('Your pick · haircuts')
+    expect(reasonText({ code: 'often_with', kind: 'nails' })).toBe('Often booked with manicure')
+    expect(reasonText({ code: 'nearby', km: 1.24 })).toBe('Nearby · 1.2 km')
+    expect(reasonText({ code: 'nearby', km: 0.85 })).toBe('Nearby · 850 m')
+    expect(reasonText({ code: 'today', time: '15:00' })).toBe('Today from 15:00')
+    expect(reasonText({ code: 'rating', rating: 4.7 })).toBe('Rating 4.7')
+    expect(reasonText({ code: 'discount', percent: 20 })).toBe('−20%')
+    expect(reasonText({ code: 'new_place' })).toBe('New place')
   })
 })

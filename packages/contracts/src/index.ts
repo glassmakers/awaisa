@@ -137,9 +137,42 @@ type Offer = {
   cheaperThanPercent?: number | null
 }
 
-/** A service picked for this client, with why («Пора снова», «Вы любите маникюр»). */
+/** The kind of service a reason names («Your pick · nails», «Often booked with manicure»). */
+type RecommendationKind =
+  | 'haircut'
+  | 'beard'
+  | 'coloring'
+  | 'nails'
+  | 'brows'
+  | 'massage'
+  | 'face'
+  | 'tattoo'
+  | 'health'
+  | 'waxing'
+
+/**
+ * Why a service was picked, as a code with its values: the web words it in the viewer's language.
+ * `due_again` weeks since the last visit; `your_pick` and `often_with` a kind; `nearby` km;
+ * `today` / `tomorrow` the first free time; `rating` the trusted rating; `discount` percent.
+ */
+type RecommendationReason =
+  | { code: 'due_again'; weeks: number }
+  | { code: 'your_pick'; kind: RecommendationKind }
+  | { code: 'often_with'; kind: RecommendationKind }
+  | { code: 'nearby'; km: number }
+  | { code: 'today' | 'tomorrow'; time: string }
+  | { code: 'rating'; rating: number }
+  | { code: 'discount'; percent: number }
+  | { code: 'your_usual' | 'been_here' | 'as_usual' | 'similar' | 'popular' | 'new_place' }
+
+type RecommendationReasonCode = RecommendationReason['code']
+
+/** A service picked for this client, with why. */
 type Recommendation = Offer & {
+  /** The reason in English («Due again · 5 wk»): what events log and stats group by. */
   reason: string
+  /** The same reason as a code with its values, for the card in the viewer's language. */
+  why: RecommendationReason
   /** One id per answer of GET /recommendations: events carry it, so a shown list can be rebuilt. */
   requestId: string
   /** The scorer that made the list («score-v1»): versions are compared by it. */
@@ -2206,6 +2239,9 @@ export type {
   PublicPromotion,
   ImportReport,
   Recommendation,
+  RecommendationKind,
+  RecommendationReason,
+  RecommendationReasonCode,
   FeedItem,
   FeedPage,
   WorkPhoto,

@@ -14,7 +14,7 @@ import { knownPosition } from '@/shared/lib/geo'
 import { sizedImage } from '@/shared/lib/imageSizes'
 import { StoryRow, StoryTile } from '@/shared/ui/StoryTile/StoryTile'
 import { usePreferences } from '../lib/preferences'
-import { DUE_REASON, shortReason, storyNote } from '../lib/reasons'
+import { isDueAgain, shortReason, storyNote } from '../lib/reasons'
 import { deviceSession, readRecent, type Surface, track, trackPickClick } from '../lib/signals'
 import styles from './ForYou.module.css'
 import { ForYouShelfPlaceholder } from './ForYouShelfPlaceholder'
@@ -107,9 +107,7 @@ export const ForYouShelf = ({
         },
         controller.signal,
       )
-        .then((next) =>
-          setItems(isOnlyDue ? next.filter((item) => item.reason.startsWith(DUE_REASON)) : next),
-        )
+        .then((next) => setItems(isOnlyDue ? next.filter(isDueAgain) : next))
         .catch(() => undefined),
     )
     return () => controller.abort()
@@ -207,7 +205,7 @@ export const ForYouShelf = ({
               imageUrl={item.coverUrl}
               fallback={<BusinessTile name={item.businessName} logoUrl={item.logoUrl} size='lg' />}
               tint={pickTint(item.businessName)}
-              note={storyNote(item.reason, t)}
+              note={storyNote(item, t, format)}
               isEager={position < 5}
               onOpen={() => trackPickClick({ ...pickOf(item), surface, position })}
             />
@@ -237,7 +235,7 @@ export const ForYouShelf = ({
                     decoding='async'
                   />
                 )}
-                <span className={styles.reason}>{shortReason(item.reason, t)}</span>
+                <span className={styles.reason}>{shortReason(item, t, format)}</span>
                 <span className={styles.caption}>
                   <span className={styles.name}>{item.name}</span>
                   <span className={styles.meta}>

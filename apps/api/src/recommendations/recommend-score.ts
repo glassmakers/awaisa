@@ -1,5 +1,9 @@
+import type { RecommendationKind, RecommendationReason } from '@awaisa/contracts'
+
 // A transparent score instead of a black box: each part adds a little and the strongest part
-// becomes the card's reason ('Due again · 5 wk', 'Your pick · nails', 'Nearby · 1.2 km').
+// becomes the card's reason ('Due again · 5 wk', 'Your pick · nails', 'Nearby · 1.2 km'). Reasons
+// are codes with values (`RecommendationReason`), worded by the web in the viewer's language;
+// `reasonText` gives the English line events log and stats group by.
 
 /** Every version still served (interleaving compares two of them online). */
 const ALGORITHMS = ['score-v1', 'score-v2'] as const
@@ -13,17 +17,8 @@ type Algorithm = (typeof ALGORITHMS)[number]
  */
 const ALGORITHM: Algorithm = 'score-v2'
 
-type Interest =
-  | 'haircut'
-  | 'beard'
-  | 'coloring'
-  | 'nails'
-  | 'brows'
-  | 'massage'
-  | 'face'
-  | 'tattoo'
-  | 'health'
-  | 'waxing'
+type Interest = RecommendationKind
+type Reason = RecommendationReason
 
 type Gender = 'male' | 'female'
 
@@ -140,20 +135,6 @@ const INTEREST_WORDS: Record<Interest, string[]> = {
   waxing: ['шугар', 'депиляц', 'эпиляц', 'воск', 'sugaring', 'depil', 'epil', 'wax'],
 }
 
-/** The reason on a card for a stated interest: short enough for the card's capsule. */
-const INTEREST_LABEL: Record<Interest, string> = {
-  haircut: 'Your pick · haircuts',
-  beard: 'Your pick · beard',
-  coloring: 'Your pick · colour',
-  nails: 'Your pick · nails',
-  brows: 'Your pick · brows',
-  massage: 'Your pick · massage',
-  face: 'Your pick · face',
-  tattoo: 'Your pick · tattoo',
-  health: 'Your pick · health',
-  waxing: 'Your pick · waxing',
-}
-
 const normalize = (value: string) => value.toLowerCase().replace(/ё/g, 'е')
 
 const interestsOf = (serviceName: string) => {
@@ -173,7 +154,20 @@ const fitsGender = (serviceName: string, gender: Gender | null) => {
   return !/(женск|маникюр с дизайном|наращ|women|ladies|nail art|extension)/.test(name)
 }
 
-/** 'Often booked with manicure': the kind in lower case. */
+/** The kind in English words: 'Your pick · nails', 'Often booked with manicure'. */
+const INTEREST_LABEL: Record<Interest, string> = {
+  haircut: 'haircuts',
+  beard: 'beard',
+  coloring: 'colour',
+  nails: 'nails',
+  brows: 'brows',
+  massage: 'massage',
+  face: 'face',
+  tattoo: 'tattoo',
+  health: 'health',
+  waxing: 'waxing',
+}
+
 const INTEREST_WITH: Record<Interest, string> = {
   haircut: 'haircut',
   beard: 'beard trim',
@@ -212,7 +206,41 @@ const trustedRating = (rating: number | null, reviews: number) =>
 
 const formatKm = (km: number) => (km < 1 ? `${Math.round(km * 1000)} m` : `${km.toFixed(1)} km`)
 
-type Scored = { score: number; reason: string; reasons: string[] }
+/** The reason as one English line: logged with events, grouped by in stats, compared on a shelf. */
+const reasonText = (reason: Reason): string => {
+  switch (reason.code) {
+    case 'due_again':
+      return `Due again · ${reason.weeks} wk`
+    case 'your_pick':
+      return `Your pick · ${INTEREST_LABEL[reason.kind]}`
+    case 'often_with':
+      return `Often booked with ${INTEREST_WITH[reason.kind]}`
+    case 'nearby':
+      return `Nearby · ${formatKm(reason.km)}`
+    case 'today':
+      return `Today from ${reason.time}`
+    case 'tomorrow':
+      return `Tomorrow from ${reason.time}`
+    case 'rating':
+      return `Rating ${reason.rating.toFixed(1)}`
+    case 'discount':
+      return `−${reason.percent}%`
+    case 'your_usual':
+      return 'Your usual'
+    case 'been_here':
+      return 'Been here'
+    case 'as_usual':
+      return 'As usual'
+    case 'similar':
+      return 'Similar'
+    case 'popular':
+      return 'Popular'
+    case 'new_place':
+      return 'New place'
+  }
+}
+
+type Scored = { score: number; reason: Reason; reasons: Reason[] }
 
 // A habit counts a few days early: people book ahead, and a cut due next week is worth showing.
 const HABIT_LOOKAHEAD_DAYS = 7
@@ -247,7 +275,7 @@ const scoreCandidate = (
     return null
   }
   if (focus && candidate.serviceId === focus.serviceId) return null
-  const parts: { value: number; reason: string }[] = []
+  const parts: { value: number; reason: Reason | null }[] = []
   const interests = interestsOf(candidate.name)
 
   // Kids' services only for someone who has booked for a child or is choosing one now.
@@ -255,24 +283,24 @@ const scoreCandidate = (
     const forKids = [...profile.visits.map((visit) => visit.serviceName), focus?.name ?? ''].some(
       (name) => KIDS_WORDS.test(normalize(name)),
     )
-    if (!forKids) parts.push({ value: -4, reason: '' })
+    if (!forKids) parts.push({ value: -4, reason: null })
   }
 
   // Choosing a manicure now outweighs a barber visit last month: same kind first, others down.
   if (focus) {
     const focusInterests = interestsOf(focus.name)
     const shared = interests.find((interest) => focusInterests.includes(interest))
-    if (shared) parts.push({ value: 4, reason: INTEREST_LABEL[shared] })
-    else if (focusInterests.length > 0) parts.push({ value: -3, reason: '' })
+    if (shared) parts.push({ value: 4, reason: { code: 'your_pick', kind: shared } })
+    else if (focusInterests.length > 0) parts.push({ value: -3, reason: null })
     // Near it: another service for the same person (brows beside a manicure, not a kids' cut).
     if (!shared && gender && genderOf(candidate.name) === gender)
-      parts.push({ value: 2, reason: '' })
+      parts.push({ value: 2, reason: null })
   }
 
   // Looked at in this session: the same kind again, a little.
   const recentKinds = new Set((profile.recent ?? []).flatMap((item) => interestsOf(item.name)))
   if (!focus && interests.some((interest) => recentKinds.has(interest))) {
-    parts.push({ value: 1.5, reason: 'Similar' })
+    parts.push({ value: 1.5, reason: { code: 'similar' } })
   }
 
   // 'Often booked with' (Amazon's item-to-item, by kind): what clients book after what this one
@@ -299,13 +327,13 @@ const scoreCandidate = (
   if (bestSource && bestLift >= 1.3) {
     parts.push({
       value: Math.min(3.5, 1 + (bestLift - 1) * 1.5),
-      reason: `Often booked with ${INTEREST_WITH[bestSource]}`,
+      reason: { code: 'often_with', kind: bestSource },
     })
   }
 
   // Shown again and again without a tap: step aside for something else (feed fatigue).
   const seen = profile.seen?.[candidate.serviceId] ?? 0
-  if (seen > 2) parts.push({ value: -Math.min(seen - 2, 3), reason: '' })
+  if (seen > 2) parts.push({ value: -Math.min(seen - 2, 3), reason: null })
 
   // Due again: the same service the client had, as long ago as people usually come back.
   const lastSame = profile.visits
@@ -314,36 +342,39 @@ const scoreCandidate = (
   if (lastSame) {
     const cycle = candidate.rebookDays ?? 28
     const weeks = Math.round(lastSame.daysAgo / 7)
-    const dueAgain = { value: 5, reason: `Due again · ${Math.max(weeks, 1)} wk` }
+    const dueAgain = {
+      value: 5,
+      reason: { code: 'due_again', weeks: Math.max(weeks, 1) } as Reason,
+    }
     if (!isV2) {
-      parts.push(lastSame.daysAgo >= cycle * 0.85 ? dueAgain : { value: -2, reason: '' })
+      parts.push(lastSame.daysAgo >= cycle * 0.85 ? dueAgain : { value: -2, reason: null })
     } else {
       // The usual is a habit: due a week early, held back only right after a visit, and every
       // repeat makes it more likely again (offline: NDCG@10 0.209 → 0.336 on the simulation).
       const times = profile.visits.filter((visit) => visit.serviceId === candidate.serviceId).length
       if (lastSame.daysAgo + HABIT_LOOKAHEAD_DAYS >= cycle * 0.85) parts.push(dueAgain)
-      else if (lastSame.daysAgo < HABIT_LOOKAHEAD_DAYS) parts.push({ value: -2, reason: '' })
-      else parts.push({ value: 1, reason: '' })
-      if (times > 1) parts.push({ value: Math.min(times - 1, 3), reason: 'Your usual' })
+      else if (lastSame.daysAgo < HABIT_LOOKAHEAD_DAYS) parts.push({ value: -2, reason: null })
+      else parts.push({ value: 1, reason: null })
+      if (times > 1) parts.push({ value: Math.min(times - 1, 3), reason: { code: 'your_usual' } })
     }
   } else if (!focus && profile.visits.some((visit) => visit.slug === candidate.slug)) {
     // While choosing, the choice speaks for now: past places and kinds do not pull picks away.
-    parts.push({ value: 1.5, reason: 'Been here' })
+    parts.push({ value: 1.5, reason: { code: 'been_here' } })
   }
 
   const liked = interests.find((interest) => profile.interests.includes(interest))
-  if (liked) parts.push({ value: 3, reason: INTEREST_LABEL[liked] })
-  else if (profile.interests.length > 0) parts.push({ value: -1.5, reason: '' })
+  if (liked) parts.push({ value: 3, reason: { code: 'your_pick', kind: liked } })
+  else if (profile.interests.length > 0) parts.push({ value: -1.5, reason: null })
 
   // What they actually booked before counts like a stated interest.
   const visitedKinds = new Set(profile.visits.flatMap((visit) => interestsOf(visit.serviceName)))
   if (!focus && !liked && interests.some((interest) => visitedKinds.has(interest))) {
-    parts.push({ value: 1.5, reason: 'As usual' })
+    parts.push({ value: 1.5, reason: { code: 'as_usual' } })
   }
 
   if (profile.budget !== null) {
-    if (candidate.price <= profile.budget) parts.push({ value: 1, reason: '' })
-    else if (candidate.price > profile.budget * 1.3) parts.push({ value: -2.5, reason: '' })
+    if (candidate.price <= profile.budget) parts.push({ value: 1, reason: null })
+    else if (candidate.price > profile.budget * 1.3) parts.push({ value: -2.5, reason: null })
   }
 
   // Each of the client's priorities counts its part twice; the others stay as they are.
@@ -354,43 +385,49 @@ const scoreCandidate = (
     const near = 1 - Math.min(candidate.distanceKm, 10) / 10
     parts.push({
       value: near * 2.5 * weight('near'),
-      reason: near > 0.6 ? `Nearby · ${formatKm(candidate.distanceKm)}` : '',
+      reason: near > 0.6 ? { code: 'nearby', km: candidate.distanceKm } : null,
     })
   }
 
   if (candidate.freeInDays === 0) {
-    parts.push({ value: 1.5 * weight('soon'), reason: `Today from ${candidate.freeTime}` })
+    parts.push({
+      value: 1.5 * weight('soon'),
+      reason: { code: 'today', time: candidate.freeTime ?? '' },
+    })
   } else if (candidate.freeInDays === 1) {
-    parts.push({ value: 0.8 * weight('soon'), reason: `Tomorrow from ${candidate.freeTime}` })
+    parts.push({
+      value: 0.8 * weight('soon'),
+      reason: { code: 'tomorrow', time: candidate.freeTime ?? '' },
+    })
   } else {
-    parts.push({ value: -1 * weight('soon'), reason: '' })
+    parts.push({ value: -1 * weight('soon'), reason: null })
   }
 
   const rating = trustedRating(candidate.rating, candidate.reviews)
   parts.push({
     value: (rating - 4) * 2 * weight('rating'),
-    reason: rating >= 4.6 ? `Rating ${rating.toFixed(1)}` : '',
+    reason: rating >= 4.6 ? { code: 'rating', rating: Math.round(rating * 10) / 10 } : null,
   })
 
   // 'Cheaper': the cheaper, the more it adds (nothing from 5,000 som up).
   if (priorities.includes('price')) {
-    parts.push({ value: 2 * (1 - Math.min(candidate.price, 5000) / 5000), reason: '' })
+    parts.push({ value: 2 * (1 - Math.min(candidate.price, 5000) / 5000), reason: null })
   }
   parts.push({
     value: Math.log1p(candidate.bookings30d) * 0.4,
-    reason: candidate.bookings30d >= 20 ? 'Popular' : '',
+    reason: candidate.bookings30d >= 20 ? { code: 'popular' } : null,
   })
   if (candidate.discountPercent) {
-    parts.push({ value: 0.6, reason: `−${candidate.discountPercent}%` })
+    parts.push({ value: 0.6, reason: { code: 'discount', percent: candidate.discountPercent } })
   }
 
   const score = parts.reduce((sum, part) => sum + part.value, 0)
   // Every true reason, strongest first: the shelf picks one per card so neighbours differ.
   const reasons = parts
-    .filter((part) => part.reason && part.value > 0)
+    .filter((part): part is { value: number; reason: Reason } => !!part.reason && part.value > 0)
     .sort((first, second) => second.value - first.value)
     .map((part) => part.reason)
-  return { score, reason: reasons[0] ?? 'Popular', reasons }
+  return { score, reason: reasons[0] ?? { code: 'popular' }, reasons }
 }
 
 /** Best first, at most `perPlace` from one place and one of each service name, so the shelf
@@ -447,7 +484,7 @@ const rankCandidates = <T extends Candidate>(
         (perSlug.get(entry.candidate.slug) ?? 0) < perPlace,
     )
     if (fresh && result.length > exploreAt) {
-      fresh.reasons = ['New place', ...fresh.reasons]
+      fresh.reasons = [{ code: 'new_place' }, ...fresh.reasons]
       result.splice(exploreAt, 0, fresh)
       if (result.length > limit) result.pop()
     }
@@ -458,12 +495,15 @@ const rankCandidates = <T extends Candidate>(
   let previous = ''
   for (const entry of result) {
     const fresh =
-      entry.reasons.find((reason) => reason !== previous && (used.get(reason) ?? 0) < 2) ??
-      entry.reasons.find((reason) => reason !== previous) ??
+      entry.reasons.find(
+        (reason) => reasonText(reason) !== previous && (used.get(reasonText(reason)) ?? 0) < 2,
+      ) ??
+      entry.reasons.find((reason) => reasonText(reason) !== previous) ??
       entry.reason
     entry.reason = fresh
-    used.set(fresh, (used.get(fresh) ?? 0) + 1)
-    previous = fresh
+    const text = reasonText(fresh)
+    used.set(text, (used.get(text) ?? 0) + 1)
+    previous = text
   }
   return result
 }
@@ -521,7 +561,7 @@ const computeAffinities = (
     .filter((pair) => pair.support >= MIN_SUPPORT)
 }
 
-export type { Affinities, Algorithm, Candidate, Gender, Interest, Priority, Profile }
+export type { Affinities, Algorithm, Candidate, Gender, Interest, Priority, Profile, Reason }
 export {
   ALGORITHM,
   ALGORITHMS,
@@ -530,6 +570,7 @@ export {
   interestsOf,
   PRIORITIES,
   rankCandidates,
+  reasonText,
   scoreCandidate,
   trustedRating,
 }
