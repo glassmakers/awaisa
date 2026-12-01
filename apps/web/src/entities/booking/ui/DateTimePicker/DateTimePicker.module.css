@@ -12,6 +12,17 @@
   --edge-fade: 40px;
 }
 
+/* Days as cards like the other booking cards: the surface, a little wider than tall; the chosen
+   one keeps the kit's accent fill. */
+.days > * {
+  min-width: 68px;
+  height: 78px;
+}
+
+.days > :not([data-pressed]) {
+  background: var(--color-surface);
+}
+
 /* Times are one-line controls: capsules, like every other. */
 .slots > * {
   border-radius: var(--radius-full);

@@ -2,7 +2,7 @@
 
 import { ph, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { useEffect, useRef, useState } from 'react'
+import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { TimeSlot } from '@/shared/api/types'
 import { haptic } from '@/shared/lib/nativeBridge'
 import styles from './TimeRuler.module.css'
@@ -143,6 +143,12 @@ export const TimeRuler = ({
     return () => window.clearTimeout(timer)
   }, [centeredTime])
   const isFree = Boolean(current?.isAvailable)
+  // How long the visit runs on the dial: a band from the needle over the ticks it takes.
+  const step =
+    slots.length > 1 && slots[0] && slots[1]
+      ? toMinutes(slots[1].time) - toMinutes(slots[0].time)
+      : 30
+  const bandWidth = (durationMinutes / Math.max(step, 5)) * TICK_WIDTH
 
   return (
     <div className={styles.ruler} data-pending={isPending || undefined} aria-busy={isPending}>
@@ -160,6 +166,13 @@ export const TimeRuler = ({
       </div>
 
       <div className={styles.frame}>
+        {isFree && (
+          <span
+            className={styles.band}
+            style={{ '--band': `${bandWidth}px` } as CSSProperties}
+            aria-hidden
+          />
+        )}
         <fieldset
           ref={trackRef}
           className={styles.track}
