@@ -235,11 +235,25 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* A group of plates: every row its own surface 2pt apart, the group rounded on the outside, no
+   hairlines (the new booking lists). */
 .group {
+  display: grid;
+  gap: var(--plate-gap);
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-group);
+}
+
+.group > * {
+  border-radius: var(--radius-plate);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+}
+
+/* The note opens under its own row, on the same plate. */
+.group > .commentArea {
+  margin-top: calc(-1 * var(--plate-gap));
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* `.group .fieldRow`: stronger than the kit's Field root, whichever stylesheet loads last
@@ -254,16 +268,6 @@
   padding: var(--space-1) var(--space-4);
 }
 
-.group .fieldRow + .fieldRow::before,
-.group .commentArea + .fieldRow::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 0.5px;
-  background: var(--color-border);
-}
 
 .group .fieldRow > label {
   padding-left: 0;
@@ -297,15 +301,6 @@
   cursor: pointer;
 }
 
-.group > * + .switchRow::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 0.5px;
-  background: var(--color-border);
-}
 
 /* The booking note: a label over a multi-line field (radius 12, like iOS text views). */
 .comment {
@@ -334,7 +329,7 @@
   grid-template-columns: 96px minmax(0, 1fr) auto;
   width: 100%;
   border: none;
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-foreground);
   font: inherit;
   text-align: left;
@@ -387,7 +382,7 @@ button.fieldRow {
   min-height: 84px;
   padding: 0 var(--space-4) var(--space-3);
   border: none;
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-foreground);
   font: inherit;
   font-size: var(--text-input);
