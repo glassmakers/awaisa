@@ -124,6 +124,8 @@ const serviceSchema = z.object({
     .transform((value) => (value ? value : null)),
   // 'Due again' after this many days; null = no reminder.
   rebookDays: z.number().int().min(1).max(365).nullable().default(null),
+  // A break after the visit, minutes; the master is busy, the client is not told.
+  bufferMinutes: z.number().int().min(0).max(120).multipleOf(5).default(0),
   isPopular: z.boolean().default(false),
   isActive: z.boolean().default(true),
 })

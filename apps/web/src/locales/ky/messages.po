@@ -723,6 +723,10 @@ msgid "{name} - profile"
 msgstr "{name} - профиль"
 
 #: src/views/manage/model/useAdminSchedule.ts
+msgid "{name} · {duration}"
+msgstr "{name} · {duration}"
+
+#: src/views/manage/model/useAdminSchedule.ts
 msgid "{name} · {master}. The client gets an SMS in 15 seconds"
 msgstr "{name} · {master}. Кардарга 15 секунддан кийин SMS кетет"
 
@@ -873,8 +877,8 @@ msgid "{service} · {master}, {place}"
 msgstr "{service} · {master}, {place}"
 
 #: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
-msgid "{service}: {duration}, {price}. The client gets a confirmation SMS."
-msgstr "{service}: {duration}, {price}. Кардарга ырастоо SMS келет."
+msgid "{service}, {price}. The client gets a confirmation SMS."
+msgstr "{service}, {price}. Кардарга ырастоо SMS келет."
 
 #: src/views/services/ui/ServicesFacts.tsx
 msgid "{servicesCount, plural, one {service} other {services}}"
@@ -891,6 +895,10 @@ msgstr "{stars} / 5: {label}"
 #: src/views/map/MapPage.tsx
 msgid "{state}. Change the list height"
 msgstr "{state}. Тизменин бийиктигин өзгөртүү"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "{time} · after hours"
+msgstr "{time} · жабылгандан кийин"
 
 #: src/views/booking/model/useBookingForm.ts
 msgid "{time} has just been taken, choose another time"
@@ -2148,6 +2156,19 @@ msgstr "Филиалдар жана карта"
 msgid "Break"
 msgstr "Тыныгуу"
 
+#: src/views/manage/ui/BookingInspector/BookingInspector.tsx
+msgid "break {duration}"
+msgstr "тыныгуу {duration}"
+
+#: src/widgets/DayCalendar/DayCalendar.tsx
+msgid "Break {duration}"
+msgstr "Тыныгуу {duration}"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+#: src/views/manage/ui/Services/ServiceDialog.tsx
+msgid "Break after"
+msgstr "Кийин тыныгуу"
+
 #: src/widgets/HeaderSearch/HeaderSearch.tsx
 msgid "Brows"
 msgstr "Каш"
@@ -2763,6 +2784,10 @@ msgstr "Кардарлар ушул сааттардын ичиндеги жан
 #: src/views/manage/ui/Services/ServiceDialog.tsx
 msgid "Clients see the price and duration before booking."
 msgstr "Кардар баасын жана узактыгын жазылууга чейин көрөт."
+
+#: src/views/manage/ui/Services/ServiceDialog.tsx
+msgid "Clients see the price and duration before booking. During the break after it nobody can book the specialist."
+msgstr "Кардарлар баасын жана узактыгын жазылганга чейин көрүшөт. Кызматтан кийинки тыныгууда адиске эч ким жазыла албайт."
 
 #: src/views/manage/ui/Masters/MasterScheduleSheet.tsx
 msgid "Clients see the specialist’s times only in these hours and only while the salon is open."
@@ -3492,6 +3517,10 @@ msgstr "Каралама"
 #: src/views/forBusiness/ui/FeatureVisuals.tsx
 msgid "Drag it: the client gets an SMS"
 msgstr "Сүйрөңүз: кардар SMS алат"
+
+#: src/widgets/DayCalendar/DayCalendar.tsx
+msgid "Drag to change the length"
+msgstr "Узактыгын өзгөртүү үчүн тартыңыз"
 
 #: src/views/manage/ui/AnalyticsTab/MasterStatsSheet.tsx
 msgid "Due"
@@ -4638,6 +4667,11 @@ msgstr "Өргүүнүн аягы"
 msgid "Leave your contacts"
 msgstr "Байланышыңызды калтырыңыз"
 
+#: src/views/manage/ui/BookingInspector/BookingInspector.tsx
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "Length"
+msgstr "Узактыгы"
+
 #: src/views/manage/ui/AnalyticsTab/AnalyticsTab.tsx
 msgid "Less materials"
 msgstr "Материалдарсыз"
@@ -4805,10 +4839,6 @@ msgstr "Образ"
 #: src/views/business/ui/Place/NextSlotCard.tsx
 msgid "Looking for a free time…"
 msgstr "Жакынкы бош убакытты издеп жатабыз…"
-
-#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
-msgid "Looking for free time…"
-msgstr "Бош убакыт издеп жатабыз…"
 
 #: src/app/[lang]/feed/page.tsx
 #: src/shared/config/navigation.ts
@@ -5751,6 +5781,12 @@ msgstr "жок"
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 msgid "None"
 msgstr "Тандалган жок"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+#: src/views/manage/ui/Services/ServiceDialog.tsx
+msgctxt "no break after a visit"
+msgid "None"
+msgstr "Жок"
 
 #: src/views/insights/config/labels.ts
 msgid "Normal"
@@ -9040,8 +9076,8 @@ msgid "The SMS goes to {phone}"
 msgstr "SMS {phone} номерине келет"
 
 #: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
-msgid "The specialist has no free time this day."
-msgstr "Устанын бул күнү бош убактысы жок."
+msgid "The specialist has no time for a visit this long this day."
+msgstr "Бул күнү адисте мындай узун визитке убакыт жок."
 
 #: src/views/bookings/ui/NameDialog.tsx
 msgid "The specialist sees it in the schedule"
@@ -9597,6 +9633,18 @@ msgstr "Чейин"
 #: src/views/manage/ui/PromotionsTab/PromotionsTab.tsx
 msgid "until {date}"
 msgstr "{date} чейин"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "Until {end}, after hours."
+msgstr "{end} чейин, жабылгандан кийин."
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "Until {end}."
+msgstr "{end} чейин."
+
+#: src/views/manage/model/useAdminSchedule.ts
+msgid "Until {time}"
+msgstr "{time} чейин"
 
 #: src/entities/booking/ui/DateTimePicker/TimeRuler.tsx
 msgid "until {time} · free"

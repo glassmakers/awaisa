@@ -46,6 +46,24 @@ describe('buildSlots', () => {
     expect(byTime['13:00']).toBe(true)
   })
 
+  it('keeps the break after a visit free of the next booking but lets it run past closing', () => {
+    const slots = buildSlots({
+      ...DAY,
+      now: BEFORE_OPENING,
+      durationMinutes: 60,
+      bufferMinutes: 15,
+      specialistIds: ['a'],
+      busy: [{ specialistId: 'a', startsAt: at('12:00'), endsAt: at('13:00') }],
+    })
+    const byTime = Object.fromEntries(slots.map((slot) => [slot.time, slot.isAvailable]))
+
+    // 11:00–12:00 would leave no time to clean before the 12:00 visit.
+    expect(byTime['10:30']).toBe(true)
+    expect(byTime['11:00']).toBe(false)
+    expect(byTime['13:00']).toBe(true)
+    expect(slots.at(-1)?.time).toBe('19:00')
+  })
+
   it('falls back to another specialist for "any specialist"', () => {
     const slots = buildSlots({
       ...DAY,

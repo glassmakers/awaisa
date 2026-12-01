@@ -723,6 +723,10 @@ msgid "{name} - profile"
 msgstr "{name} - профиль"
 
 #: src/views/manage/model/useAdminSchedule.ts
+msgid "{name} · {duration}"
+msgstr "{name} · {duration}"
+
+#: src/views/manage/model/useAdminSchedule.ts
 msgid "{name} · {master}. The client gets an SMS in 15 seconds"
 msgstr "{name} · {master}. Клиенту уйдёт SMS через 15 секунд"
 
@@ -873,8 +877,8 @@ msgid "{service} · {master}, {place}"
 msgstr "{service} · {master}, {place}"
 
 #: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
-msgid "{service}: {duration}, {price}. The client gets a confirmation SMS."
-msgstr "{service}: {duration}, {price}. Клиенту придёт SMS с подтверждением."
+msgid "{service}, {price}. The client gets a confirmation SMS."
+msgstr "{service}, {price}. Клиенту придёт SMS с подтверждением."
 
 #: src/views/services/ui/ServicesFacts.tsx
 msgid "{servicesCount, plural, one {service} other {services}}"
@@ -891,6 +895,10 @@ msgstr "{stars} из 5 - {label}"
 #: src/views/map/MapPage.tsx
 msgid "{state}. Change the list height"
 msgstr "{state}. Изменить высоту списка"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "{time} · after hours"
+msgstr "{time} · после закрытия"
 
 #: src/views/booking/model/useBookingForm.ts
 msgid "{time} has just been taken, choose another time"
@@ -2148,6 +2156,19 @@ msgstr "Филиалы и карта"
 msgid "Break"
 msgstr "Перерыв"
 
+#: src/views/manage/ui/BookingInspector/BookingInspector.tsx
+msgid "break {duration}"
+msgstr "перерыв {duration}"
+
+#: src/widgets/DayCalendar/DayCalendar.tsx
+msgid "Break {duration}"
+msgstr "Перерыв {duration}"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+#: src/views/manage/ui/Services/ServiceDialog.tsx
+msgid "Break after"
+msgstr "Перерыв после"
+
 #: src/widgets/HeaderSearch/HeaderSearch.tsx
 msgid "Brows"
 msgstr "Брови"
@@ -2763,6 +2784,10 @@ msgstr "Клиенты видят только время внутри этих 
 #: src/views/manage/ui/Services/ServiceDialog.tsx
 msgid "Clients see the price and duration before booking."
 msgstr "Клиент видит цену и длительность до записи."
+
+#: src/views/manage/ui/Services/ServiceDialog.tsx
+msgid "Clients see the price and duration before booking. During the break after it nobody can book the specialist."
+msgstr "Клиенты видят цену и длительность до записи. Во время перерыва после услуги к мастеру никто не запишется."
 
 #: src/views/manage/ui/Masters/MasterScheduleSheet.tsx
 msgid "Clients see the specialist’s times only in these hours and only while the salon is open."
@@ -3492,6 +3517,10 @@ msgstr "Черновик"
 #: src/views/forBusiness/ui/FeatureVisuals.tsx
 msgid "Drag it: the client gets an SMS"
 msgstr "Перетащите - клиент получит SMS"
+
+#: src/widgets/DayCalendar/DayCalendar.tsx
+msgid "Drag to change the length"
+msgstr "Потяните, чтобы изменить длительность"
 
 #: src/views/manage/ui/AnalyticsTab/MasterStatsSheet.tsx
 msgid "Due"
@@ -4638,6 +4667,11 @@ msgstr "Отпуск по"
 msgid "Leave your contacts"
 msgstr "Оставьте контакты"
 
+#: src/views/manage/ui/BookingInspector/BookingInspector.tsx
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "Length"
+msgstr "Длительность"
+
 #: src/views/manage/ui/AnalyticsTab/AnalyticsTab.tsx
 msgid "Less materials"
 msgstr "Без материалов"
@@ -4805,10 +4839,6 @@ msgstr "Образ"
 #: src/views/business/ui/Place/NextSlotCard.tsx
 msgid "Looking for a free time…"
 msgstr "Ищем ближайшее окно…"
-
-#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
-msgid "Looking for free time…"
-msgstr "Ищем свободное время…"
 
 #: src/app/[lang]/feed/page.tsx
 #: src/shared/config/navigation.ts
@@ -5751,6 +5781,12 @@ msgstr "нет"
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 msgid "None"
 msgstr "Не выбрано"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+#: src/views/manage/ui/Services/ServiceDialog.tsx
+msgctxt "no break after a visit"
+msgid "None"
+msgstr "Нет"
 
 #: src/views/insights/config/labels.ts
 msgid "Normal"
@@ -9040,8 +9076,8 @@ msgid "The SMS goes to {phone}"
 msgstr "SMS придёт на {phone}"
 
 #: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
-msgid "The specialist has no free time this day."
-msgstr "У мастера нет свободного времени в этот день."
+msgid "The specialist has no time for a visit this long this day."
+msgstr "У мастера в этот день нет времени на визит такой длины."
 
 #: src/views/bookings/ui/NameDialog.tsx
 msgid "The specialist sees it in the schedule"
@@ -9597,6 +9633,18 @@ msgstr "До"
 #: src/views/manage/ui/PromotionsTab/PromotionsTab.tsx
 msgid "until {date}"
 msgstr "до {date}"
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "Until {end}, after hours."
+msgstr "До {end}, после закрытия."
+
+#: src/views/manage/ui/NewBookingDialog/NewBookingDialog.tsx
+msgid "Until {end}."
+msgstr "До {end}."
+
+#: src/views/manage/model/useAdminSchedule.ts
+msgid "Until {time}"
+msgstr "До {time}"
 
 #: src/entities/booking/ui/DateTimePicker/TimeRuler.tsx
 msgid "until {time} · free"

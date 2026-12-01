@@ -7,7 +7,9 @@ import { useLingui } from '@lingui/react/macro'
 import {
   ArrowCounterClockwise,
   CaretRight,
+  CaretUpDown,
   ChatCircle,
+  Check,
   DotsThree,
   Phone,
   Prohibit,
@@ -38,8 +40,13 @@ interface BookingInspectorProps {
   onBookAgain?: (booking: AdminBooking) => void
   /** "Add a product" in "Visit outcome". */
   onSellProducts?: (booking: AdminBooking) => void
+  /** Set while the visit can still be made longer or shorter. */
+  onResize?: (booking: AdminBooking, durationMinutes: number) => void
   onClose: () => void
 }
+
+// The lengths offered in the inspector; the visit's own is added when it is none of them.
+const LENGTHS = [15, 20, 30, 45, 60, 75, 90, 120, 150, 180, 240]
 
 const capitalizeFirst = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
 
@@ -55,6 +62,7 @@ export const BookingInspector = ({
   onOpenClient,
   onBookAgain,
   onSellProducts,
+  onResize,
   onClose,
 }: BookingInspectorProps) => {
   const isTouch = useMediaQuery('(pointer: coarse)')
@@ -124,7 +132,39 @@ export const BookingInspector = ({
 
       <p className={styles.when}>
         {day}, {booking.time}–{addMinutes(booking.time, booking.durationMinutes)} ·{' '}
-        {format.duration(booking.durationMinutes)}
+        {onResize && !isCancelled ? (
+          // The length is a choice from a list, like any other (the card's edge does it by mouse).
+          <Menu
+            label={t`Length`}
+            align='start'
+            className={styles.lengthTrigger}
+            trigger={
+              <>
+                {format.duration(booking.durationMinutes)}
+                <CaretUpDown aria-hidden />
+              </>
+            }
+          >
+            {[...new Set([...LENGTHS, booking.durationMinutes])]
+              .sort((first, second) => first - second)
+              .map((minutes) => (
+                <MenuItem
+                  key={minutes}
+                  icon={minutes === booking.durationMinutes ? <Check aria-hidden /> : undefined}
+                  onClick={() => {
+                    if (minutes !== booking.durationMinutes) onResize(booking, minutes)
+                  }}
+                >
+                  {format.duration(minutes)}
+                </MenuItem>
+              ))}
+          </Menu>
+        ) : (
+          format.duration(booking.durationMinutes)
+        )}
+        {(booking.bufferMinutes ?? 0) > 0 &&
+          !isCancelled &&
+          ` · ${t`break ${ph({ duration: format.duration(booking.bufferMinutes ?? 0) })}`}`}
         {booking.discount && ` · ${booking.discount.title}`}
         {booking.isBySubscription && ` · ${t`with a membership`}`}
         {booking.payment &&

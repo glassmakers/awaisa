@@ -64,6 +64,7 @@ import {
 import styles from './DayCalendar.module.css'
 import { freeGaps } from './freeGaps'
 import { useBookingDrag } from './useBookingDrag'
+import { useBookingResize } from './useBookingResize'
 
 interface DayCalendarProps {
   specialists: (Pick<Specialist, 'id' | 'name' | 'role'> & {
@@ -109,6 +110,8 @@ interface DayCalendarProps {
   /** `time` is null when the slot was chosen from the keyboard: the sheet picks the first free one. */
   onCreateBooking: (specialistId: string, time: string | null) => void
   onMoveBooking: (booking: AdminBooking, specialistId: string, time: string) => void
+  /** A card's end edge pulled with a mouse: the visit's new length. */
+  onResizeBooking?: (booking: AdminBooking, durationMinutes: number) => void
 }
 
 type Hover = { specialistId: string; minutes: number }
@@ -281,6 +284,7 @@ export const DayCalendar = ({
   onRemoveTimeOff,
   onCreateBooking,
   onMoveBooking,
+  onResizeBooking,
 }: DayCalendarProps) => {
   const format = useFormat()
   const [hoverStore] = useState(createHoverStore)
@@ -402,6 +406,11 @@ export const DayCalendar = ({
     axis: isTimeline ? 'x' : 'y',
     pxPerMinute: perMinute,
     onMove: onMoveBooking,
+  })
+  const resize = useBookingResize({
+    axis: isTimeline ? 'x' : 'y',
+    pxPerMinute: perMinute,
+    onResize: (booking, minutes) => onResizeBooking?.(booking, minutes),
   })
   const nowOffset = showNow ? toPx(nowMinutes - range.start) : null
   // What stays under the pointer (or in the middle) while the zoom changes.
@@ -839,13 +848,13 @@ export const DayCalendar = ({
     />
   )
 
-  // A master's visits as minute spans, to keep new bookings off taken time.
+  // A master's visits as minute spans, to keep new bookings off taken time (the break too).
   const busyOf = (specialistId: string) =>
     bookings
       .filter((booking) => booking.specialistId === specialistId && booking.status === 'confirmed')
       .map((booking) => {
         const from = parseClock(booking.time)
-        return { from, to: from + booking.durationMinutes }
+        return { from, to: from + booking.durationMinutes + (booking.bufferMinutes ?? 0) }
       })
   // A master's visits off each side of the view, nearest to the view first.
   const edgeVisits = (specialistId: string) => {
@@ -1403,8 +1412,12 @@ export const DayCalendar = ({
                   )
                   .map((booking) => {
                     const from = parseClock(booking.time)
-                    const to = from + booking.durationMinutes
-                    const end = addMinutes(booking.time, booking.durationMinutes)
+                    const lengthMinutes = resize.lengthOf(booking)
+                    const to = from + lengthMinutes
+                    const end = addMinutes(booking.time, lengthMinutes)
+                    const isLive = booking.status === 'confirmed'
+                    const isResizable =
+                      isLive && Boolean(onResizeBooking) && !isPast && booking.outcome == null
                     const length = toPx(to - from)
                     // Across, a block is as tall as its row: it never grows the footer line.
                     const size = isTimeline
@@ -1493,6 +1506,7 @@ export const DayCalendar = ({
                           data-narrow={(isTimeline && length < 190) || undefined}
                           data-booking-id={booking.id}
                           data-dragging={drag.dragged?.id === booking.id || undefined}
+                          data-resizing={resize.resizing?.bookingId === booking.id || undefined}
                           data-just-marked={marked.ids.includes(booking.id) || undefined}
                           style={
                             {
@@ -1506,7 +1520,8 @@ export const DayCalendar = ({
                           // moved onto.
                           onPointerEnter={() => hoverStore.set(null)}
                           onClick={() => {
-                            if (!drag.consumeClick()) onSelectBooking(booking)
+                            if (!drag.consumeClick() && !resize.consumeClick())
+                              onSelectBooking(booking)
                           }}
                           aria-label={`${booking.time}–${end}, ${booking.serviceName}, ${booking.customerName}, ${booking.customerPhone}${booking.status === 'cancelled' ? `, ${t`cancelled`}` : ''}${booking.outcome === 'arrived' ? `, ${t`arrived`}` : booking.outcome === 'no_show' ? `, ${t`no-show`}` : ''}`}
                         >
@@ -1571,7 +1586,25 @@ export const DayCalendar = ({
                               </span>
                             </span>
                           )}
+                          {/* The card's end edge: pulled with a mouse, it sets the visit's length. */}
+                          {isResizable && (
+                            <span
+                              className={styles.resizeHandle}
+                              title={t`Drag to change the length`}
+                              aria-hidden
+                              onPointerDown={(event) => resize.handlePointerDown(event, booking)}
+                            />
+                          )}
                         </button>
+                        {/* The break after the visit: the master is busy, the client has gone. */}
+                        {isLive && (booking.bufferMinutes ?? 0) > 0 && (
+                          <span
+                            className={styles.bufferTail}
+                            style={place(to, to + (booking.bufferMinutes ?? 0))}
+                            title={t`Break ${ph({ duration: format.duration(booking.bufferMinutes ?? 0) })}`}
+                            aria-hidden
+                          />
+                        )}
                         {quickMark}
                       </Fragment>
                     )

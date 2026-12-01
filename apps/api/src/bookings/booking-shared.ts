@@ -54,6 +54,7 @@ type AdminBookingView = BookingView & {
   outcome: Booking['outcome']
   paidAmount: number | null
   paymentMethod: Booking['paymentMethod']
+  bufferMinutes: number
 }
 
 const EXCLUSION_VIOLATION = '23P01'
@@ -79,6 +80,7 @@ const toAdminView = (booking: Booking): AdminBookingView => ({
   outcome: booking.outcome,
   paidAmount: booking.paidAmount,
   paymentMethod: booking.paymentMethod,
+  bufferMinutes: booking.bufferMinutes,
 })
 
 const toVisitService = (service: Service): VisitService => ({
@@ -106,7 +108,8 @@ const toView = (booking: Booking): BookingView => {
     serviceId: booking.serviceId,
     serviceName: services.map((service) => service.name).join(' + '),
     price: services.reduce((sum, service) => sum + service.price, 0),
-    durationMinutes: services.reduce((sum, service) => sum + service.durationMinutes, 0),
+    // The visit's own span: staff may make it longer or shorter than its services.
+    durationMinutes: Math.round((booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000),
     services,
     specialistId: booking.specialistId,
     specialistName: booking.specialist?.name ?? '',

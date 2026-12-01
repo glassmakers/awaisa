@@ -1,5 +1,11 @@
 import { buildSlots } from './availability.js'
-import { mastersForAll, noMasterMessage, visitCost, visitLength } from './visit-services.js'
+import {
+  mastersForAll,
+  noMasterMessage,
+  visitBuffer,
+  visitCost,
+  visitLength,
+} from './visit-services.js'
 
 const manicure = { price: 1200, durationMinutes: 60 }
 const pedicure = { price: 1500, durationMinutes: 90 }
@@ -9,6 +15,11 @@ describe('a visit of several services', () => {
     expect(visitLength([manicure, pedicure])).toBe(150)
     expect(visitCost([manicure, pedicure])).toBe(2700)
     expect(visitLength([])).toBe(0)
+  })
+
+  it('keeps the longest break any of the services asks for', () => {
+    expect(visitBuffer([{ bufferMinutes: 10 }, { bufferMinutes: 0 }])).toBe(10)
+    expect(visitBuffer([])).toBe(0)
   })
 
   it('offers only masters who do every service, in the first list order', () => {

@@ -7,11 +7,17 @@ import { CatalogService } from '../catalog/catalog.service.js'
 import { MasterScheduleService } from '../catalog/master-schedule.service.js'
 import type { Service } from '../catalog/service.entity.js'
 import { addDays, businessDateTimeToUtc, toBusinessParts } from '../common/business-time.js'
-import { buildSlots } from './availability.js'
+import { buildSlots, overlaps } from './availability.js'
 import { Booking } from './booking.entity.js'
 import { ANY_SPECIALIST_ID, BOOKING_DAYS_AHEAD, MAX_EXTRA_SERVICES } from './booking-rules.js'
 import type { AvailabilityQuery } from './bookings.schemas.js'
-import { mastersForAll, noMasterMessage, visitCost, visitLength } from './visit-services.js'
+import {
+  mastersForAll,
+  noMasterMessage,
+  visitBuffer,
+  visitCost,
+  visitLength,
+} from './visit-services.js'
 
 /** Free time: which slots a service has on a day, and the first free time for many places at once. */
 @Injectable()
@@ -133,6 +139,7 @@ export class AvailabilityService {
       service,
       services,
       durationMinutes: visitLength(services),
+      bufferMinutes: visitBuffer(services),
       price: visitCost(services),
       specialistIds,
       branchOf,
@@ -209,15 +216,7 @@ export class AvailabilityService {
     const rangeStart = businessDateTimeToUtc(today, 0)
     const rangeEnd = businessDateTimeToUtc(dates[1] ?? today, 24 * 60)
     const [busy, blocked, offHours] = await Promise.all([
-      this.bookings
-        .createQueryBuilder('booking')
-        .select(['booking.specialistId', 'booking.startsAt', 'booking.endsAt'])
-        .where({ specialistId: In(specialistIds), status: 'confirmed' })
-        .andWhere('booking.startsAt < :rangeEnd AND booking.endsAt > :rangeStart', {
-          rangeStart,
-          rangeEnd,
-        })
-        .getMany(),
+      this.busyBookings(specialistIds, rangeStart, rangeEnd),
       this.timeOff
         .createQueryBuilder('timeOff')
         .select(['timeOff.specialistId', 'timeOff.startsAt', 'timeOff.endsAt'])
@@ -247,6 +246,7 @@ export class AvailabilityService {
           slotMinutes: plan.business.slotMinutes,
           now,
           durationMinutes: plan.service.durationMinutes,
+          bufferMinutes: plan.service.bufferMinutes,
           specialistIds: plan.specialistIds,
           busy: intervals.filter(
             (interval) =>
@@ -269,9 +269,16 @@ export class AvailabilityService {
     {
       service,
       durationMinutes,
+      bufferMinutes = 0,
       specialistIds,
       slotMinutes,
-    }: { service: Service; durationMinutes: number; specialistIds: string[]; slotMinutes: number },
+    }: {
+      service: Service
+      durationMinutes: number
+      bufferMinutes?: number
+      specialistIds: string[]
+      slotMinutes: number
+    },
     date: string,
     now: Date,
     /** A booking being moved does not block its own new time. */
@@ -279,13 +286,7 @@ export class AvailabilityService {
   ) {
     const dayStart = businessDateTimeToUtc(date, 0)
     const dayEnd = businessDateTimeToUtc(date, 24 * 60)
-    const busy = await this.bookings
-      .createQueryBuilder('booking')
-      .select(['booking.specialistId', 'booking.startsAt', 'booking.endsAt'])
-      .where({ specialistId: In(specialistIds), status: 'confirmed' })
-      .andWhere('booking.startsAt < :dayEnd AND booking.endsAt > :dayStart', { dayStart, dayEnd })
-      .andWhere(excludeBookingId ? 'booking.id != :excludeBookingId' : '1=1', { excludeBookingId })
-      .getMany()
+    const busy = await this.busyBookings(specialistIds, dayStart, dayEnd, excludeBookingId)
     const blocked = await this.timeOff
       .createQueryBuilder('timeOff')
       .select(['timeOff.specialistId', 'timeOff.startsAt', 'timeOff.endsAt'])
@@ -302,8 +303,84 @@ export class AvailabilityService {
       slotMinutes,
       now,
       durationMinutes,
+      bufferMinutes,
       specialistIds,
       busy: [...busy, ...blocked, ...offHours],
     })
+  }
+
+  /**
+   * Staff book a client in by hand: any start on a 5-minute step, any length. Past closing is
+   * allowed (they may stay late, the cabinet warns), the master's time off, leave and own off hours
+   * are not, nor another visit or its break. Gives the masters free then, in the asked order, and
+   * whether every one of them is off then (rather than busy with someone).
+   */
+  async staffCandidates({
+    businessId,
+    specialistIds,
+    date,
+    startsAt,
+    endsAt,
+    busyUntil,
+  }: {
+    businessId: string
+    specialistIds: string[]
+    date: string
+    startsAt: Date
+    endsAt: Date
+    busyUntil: Date
+  }) {
+    const window = await this.businesses.getOpeningWindow(businessId, date)
+    const [busy, blocked, offHours] = await Promise.all([
+      this.busyBookings(specialistIds, startsAt, busyUntil),
+      this.timeOff
+        .createQueryBuilder('timeOff')
+        .select(['timeOff.specialistId', 'timeOff.startsAt', 'timeOff.endsAt'])
+        .where({ specialistId: In(specialistIds) })
+        .andWhere('timeOff.startsAt < :endsAt AND timeOff.endsAt > :startsAt', {
+          startsAt,
+          endsAt,
+        })
+        .getMany(),
+      this.masterSchedule.offHoursBusy(specialistIds, date, window),
+    ])
+    const isOff = (id: string) =>
+      [...blocked, ...offHours].some(
+        (interval) => interval.specialistId === id && overlaps(startsAt, endsAt, interval),
+      )
+    const isTaken = (id: string) =>
+      busy.some(
+        (interval) => interval.specialistId === id && overlaps(startsAt, busyUntil, interval),
+      )
+
+    return {
+      free: specialistIds.filter((id) => !isOff(id) && !isTaken(id)),
+      isAllOff: specialistIds.every(isOff),
+    }
+  }
+
+  /** Confirmed bookings as busy time: each until its break after the visit is over. */
+  async busyBookings(
+    specialistIds: string[],
+    rangeStart: Date,
+    rangeEnd: Date,
+    excludeBookingId?: string,
+  ) {
+    const rows = await this.bookings
+      .createQueryBuilder('booking')
+      .select(['booking.specialistId', 'booking.startsAt', 'booking.busyUntil'])
+      .where({ specialistId: In(specialistIds), status: 'confirmed' })
+      .andWhere('booking.startsAt < :rangeEnd AND booking.busyUntil > :rangeStart', {
+        rangeStart,
+        rangeEnd,
+      })
+      .andWhere(excludeBookingId ? 'booking.id != :excludeBookingId' : '1=1', { excludeBookingId })
+      .getMany()
+
+    return rows.map(({ specialistId, startsAt, busyUntil }) => ({
+      specialistId,
+      startsAt,
+      endsAt: busyUntil,
+    }))
   }
 }

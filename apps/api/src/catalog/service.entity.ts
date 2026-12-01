@@ -32,6 +32,10 @@ export class Service {
   @Column({ name: 'rebook_days', type: 'smallint', nullable: true })
   rebookDays: number | null
 
+  /** A break after the visit (cleaning, tools), minutes: the master stays busy, the client is gone. */
+  @Column({ name: 'buffer_minutes', type: 'smallint', default: 0 })
+  bufferMinutes: number
+
   /** Asked when booked online (som); null = no prepayment. */
   @Column({ type: 'int', nullable: true })
   deposit: number | null

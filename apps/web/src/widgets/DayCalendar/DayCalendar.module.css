@@ -2835,3 +2835,67 @@
     justify-content: center;
   }
 }
+
+/* --- A visit's length set by hand ---
+   The break after a visit hangs under its card, hatched like closed time in the master's colour:
+   the master is busy, the client has gone. The card's end edge is a handle a mouse pulls to make
+   the visit longer or shorter (touch keeps the long press for moving). */
+.bufferTail {
+  position: absolute;
+  right: 4px;
+  left: 4px;
+  z-index: 0;
+  /* The same clear edge as the card above it, so their sides line up. */
+  border: 4px solid transparent;
+  border-top-width: 0;
+  border-radius: 0 0 10px 10px;
+  background-clip: padding-box;
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--tint) 40%, transparent) 0 1px,
+    transparent 1px 6px
+  );
+  pointer-events: none;
+}
+
+.grid[data-layout="timeline"] .bufferTail {
+  top: 32px;
+  right: auto;
+  bottom: 10px;
+  height: auto;
+  border-width: 4px 4px 4px 0;
+  border-radius: 0 10px 10px 0;
+}
+
+.grid[data-layout="timeline"] section.column:first-of-type .bufferTail {
+  top: 50px;
+}
+
+.grid .booking > .resizeHandle {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 8px;
+  cursor: ns-resize;
+}
+
+.grid[data-layout="timeline"] .booking > .resizeHandle {
+  top: 0;
+  left: auto;
+  width: 8px;
+  height: auto;
+  max-width: none;
+  cursor: ew-resize;
+}
+
+.grid .booking[data-resizing] {
+  z-index: 3;
+  box-shadow: 0 0 0 2px var(--tint);
+}
+
+@media not ((hover: hover) and (pointer: fine)) {
+  .grid .booking > .resizeHandle {
+    display: none;
+  }
+}

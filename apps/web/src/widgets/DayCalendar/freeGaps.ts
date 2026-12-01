@@ -22,7 +22,8 @@ const toSpans = (bookings: AdminBooking[], timeOff: TimeOff[]): Span[] =>
       .filter((booking) => booking.status === 'confirmed')
       .map((booking) => {
         const start = parseClock(booking.time)
-        return { from: start, to: start + booking.durationMinutes }
+        // The break after a visit is not a free window either.
+        return { from: start, to: start + booking.durationMinutes + (booking.bufferMinutes ?? 0) }
       }),
     ...timeOff.map((item) => ({ from: parseClock(item.from), to: parseClock(item.to) })),
   ].sort((first, second) => first.from - second.from)

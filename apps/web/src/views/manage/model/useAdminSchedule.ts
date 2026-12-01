@@ -2,6 +2,7 @@ import { useToast } from '@awaisa/ui/Toast'
 import { ph, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { useCallback, useEffect, useState } from 'react'
+import { formatClock, parseClock } from '@/entities/business'
 import { markOwnBooking } from '@/features/bookingAlerts'
 import { getErrorMessage } from '@/shared/api/apiError'
 import {
@@ -21,6 +22,7 @@ import type {
   CreateTimeOffInput,
   OutcomeInput,
 } from '@/shared/api/types'
+import { useFormat } from '@/shared/i18n'
 import { haptic } from '@/shared/lib/nativeBridge'
 import { trackToastAction } from '@/shared/lib/telemetry'
 
@@ -30,6 +32,7 @@ const UNDO_TIMEOUT_MS = 12_000
 export const useAdminSchedule = (slug: string, date: string | null, refreshKey = 0) => {
   const toast = useToast()
   const { t } = useLingui()
+  const format = useFormat()
   const [schedule, setSchedule] = useState<AdminSchedule | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [version, setVersion] = useState(0)
@@ -147,6 +150,56 @@ export const useAdminSchedule = (slug: string, date: string | null, refreshKey =
     reload()
   }
 
+  // A card's end edge pulled: the visit gets longer or shorter at once, and «Undo» puts it back.
+  // The client is not told: their time is the same.
+  const resizeBooking = async (booking: AdminBooking, durationMinutes: number) => {
+    if (!date) return
+    const withLength = (minutes: number) =>
+      setSchedule((current) =>
+        current
+          ? {
+              ...current,
+              bookings: current.bookings.map((item) =>
+                item.id === booking.id ? { ...item, durationMinutes: minutes } : item,
+              ),
+            }
+          : current,
+      )
+    withLength(durationMinutes)
+    try {
+      const moved = await moveBookingAsSalon(slug, booking.id, {
+        date,
+        time: booking.time,
+        specialistId: booking.specialistId,
+        durationMinutes,
+      })
+      haptic('selection')
+      toast.show({
+        title: t`Until ${ph({ time: formatClock(parseClock(moved.time) + moved.durationMinutes) })}`,
+        description: t`${ph({ name: moved.customerName })} · ${ph({ duration: format.duration(moved.durationMinutes) })}`,
+        type: 'success',
+        timeout: UNDO_TIMEOUT_MS,
+        action: {
+          label: t`Undo`,
+          onClick: () =>
+            void runAction(async () => {
+              trackToastAction('staff_undo_resize')
+              await moveBookingAsSalon(slug, booking.id, moved.previous)
+              return t`The booking is back in place`
+            }),
+        },
+      })
+    } catch (resizeError) {
+      withLength(booking.durationMinutes)
+      toast.show({
+        title: t`Something went wrong`,
+        description: getErrorMessage(resizeError),
+        type: 'error',
+      })
+    }
+    reload()
+  }
+
   const addTimeOff = (input: CreateTimeOffInput) =>
     runAction(async () => {
       const { conflictingBookingIds } = await createTimeOff(slug, input)
@@ -191,6 +244,7 @@ export const useAdminSchedule = (slug: string, date: string | null, refreshKey =
     reload,
     addBooking,
     moveBooking,
+    resizeBooking,
     cancelBooking,
     markOutcome,
     addTimeOff,

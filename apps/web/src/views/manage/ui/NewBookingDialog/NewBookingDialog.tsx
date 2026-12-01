@@ -3,9 +3,14 @@ import { Select } from '@awaisa/ui/Select'
 import { ph, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import { type FormEvent, useState } from 'react'
-import { useAvailability } from '@/entities/booking'
-import { PersonAvatar } from '@/entities/business'
-import type { Catalog, ClientListItem, CreateBookingInput, Specialist } from '@/shared/api/types'
+import { formatClock, PersonAvatar, parseClock } from '@/entities/business'
+import type {
+  AdminSchedule,
+  Catalog,
+  ClientListItem,
+  CreateBookingInput,
+  Specialist,
+} from '@/shared/api/types'
 import { NATIONAL_PHONE_DIGITS, PHONE_PLACEHOLDER, REGION } from '@/shared/config/region'
 import { useFormat } from '@/shared/i18n'
 import { formatPhone } from '@/shared/lib/formatPhone'
@@ -13,6 +18,12 @@ import { maskPhoneInput } from '@/shared/lib/inputMasks'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
 import { Sheet } from '@/shared/ui/Sheet/Sheet'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
+import {
+  BUFFER_LENGTHS,
+  lengthChoices,
+  staffStartTimes,
+  VISIT_LENGTHS,
+} from '@/views/manage/lib/staffTimes'
 import styles from './NewBookingDialog.module.css'
 import { useClientSuggestions } from './useClientSuggestions'
 
@@ -24,6 +35,13 @@ interface NewBookingDialogProps {
   specialistId: string
   specialists: Pick<Specialist, 'id' | 'name'>[]
   catalog: Catalog
+  /** The open day: whom the master already sees, when they are off. */
+  schedule: AdminSchedule
+  /** The business's hours that day; null = closed. */
+  dayHours: { opensMinutes: number; closesMinutes: number } | null
+  slotMinutes: number
+  /** Now in minutes, on today; null on another day. */
+  nowMinutes: number | null
   onClose: () => void
   onSubmit: (input: CreateBookingInput) => Promise<boolean>
   /** Prefill, e.g. a client from the waitlist. */
@@ -45,6 +63,10 @@ export const NewBookingDialog = ({
   specialistId: initialSpecialistId,
   specialists,
   catalog,
+  schedule,
+  dayHours,
+  slotMinutes,
+  nowMinutes,
   onClose,
   onSubmit,
   initial,
@@ -54,6 +76,9 @@ export const NewBookingDialog = ({
   const [specialistId, setSpecialistId] = useState(initialSpecialistId)
   const [chosenServiceId, setServiceId] = useState<string | null>(initial?.serviceId ?? null)
   const [chosenTime, setTime] = useState<string | null>(null)
+  // Set by hand (a walk-in, a long colouring); null = the service's own.
+  const [chosenLength, setLength] = useState<number | null>(null)
+  const [chosenBuffer, setBuffer] = useState<number | null>(null)
   const [name, setName] = useState(initial?.name ?? '')
   const [phone, setPhone] = useState(initial ? maskPhoneInput(initial.phone) : '')
   const [comment, setComment] = useState('')
@@ -84,25 +109,55 @@ export const NewBookingDialog = ({
     offered.find((item) => item.isPopular) ??
     offered[0] ??
     null
-  const availability = useAvailability(service?.id ?? null, specialistId, date)
-  const freeTimes = availability.slots.filter((slot) => slot.isAvailable).map((slot) => slot.time)
+  const durationMinutes = chosenLength ?? service?.durationMinutes ?? 60
+  const bufferMinutes = chosenBuffer ?? service?.bufferMinutes ?? 0
+  const master = schedule.specialists.find((item) => item.id === specialistId)
+  const startTimes = staffStartTimes({
+    business: dayHours,
+    master: master?.hours,
+    isOnLeave: master?.isOnLeave,
+    bookings: schedule.bookings.filter((booking) => booking.specialistId === specialistId),
+    timeOff: schedule.timeOff.filter((item) => item.specialistId === specialistId),
+    durationMinutes,
+    bufferMinutes,
+    slotMinutes,
+    from: nowMinutes,
+    wanted: chosenTime ?? time,
+  })
+  const freeTimes = startTimes.map((item) => item.time)
   // The tapped time if it is free, otherwise the next free one after it.
+  const wantedTime = chosenTime ?? time
   const selectedTime =
-    (chosenTime && freeTimes.includes(chosenTime) ? chosenTime : null) ??
-    freeTimes.find((item) => time === null || item >= time) ??
+    (wantedTime && freeTimes.includes(wantedTime) ? wantedTime : null) ??
+    freeTimes.find((item) => wantedTime === null || item >= wantedTime) ??
     freeTimes[0] ??
     null
+  const isAfterHours = startTimes.find((item) => item.time === selectedTime)?.isAfterHours
+  const endsAt = selectedTime ? formatClock(parseClock(selectedTime) + durationMinutes) : null
   const isPhoneValid = phone.replace(/\D/g, '').length >= NATIONAL_PHONE_DIGITS
   const canSubmit = Boolean(service && selectedTime && name.trim() && isPhoneValid)
-  const timeHint = availability.isLoading
-    ? t`Looking for free time…`
-    : availability.error
-      ? availability.error
-      : freeTimes.length === 0
-        ? t`The specialist has no free time this day.`
-        : service
-          ? t`${ph({ service: service.name })}: ${ph({ duration: format.duration(service.durationMinutes) })}, ${ph({ price: format.price(service.price) })}. The client gets a confirmation SMS.`
-          : ''
+  const timeHint =
+    freeTimes.length === 0
+      ? t`The specialist has no time for a visit this long this day.`
+      : service && endsAt
+        ? [
+            isAfterHours
+              ? t`Until ${ph({ end: endsAt })}, after hours.`
+              : t`Until ${ph({ end: endsAt })}.`,
+            t`${ph({ service: service.name })}, ${ph({ price: format.price(service.price) })}. The client gets a confirmation SMS.`,
+          ].join(' ')
+        : ''
+  const lengthItems = lengthChoices(VISIT_LENGTHS, durationMinutes).map((value) => ({
+    value: String(value),
+    label: format.duration(value),
+  }))
+  const bufferItems = lengthChoices(BUFFER_LENGTHS, bufferMinutes).map((value) => ({
+    value: String(value),
+    label:
+      value === 0
+        ? t({ message: 'None', context: 'no break after a visit' })
+        : format.duration(value),
+  }))
 
   const pickClient = (client: ClientListItem) => {
     if (client.name) setName(client.name)
@@ -165,6 +220,8 @@ export const NewBookingDialog = ({
       specialistId,
       date,
       time: selectedTime,
+      durationMinutes,
+      bufferMinutes,
       name: name.trim(),
       phone: phone.trim(),
       comment: comment.trim(),
@@ -204,7 +261,13 @@ export const NewBookingDialog = ({
                     aria-label={t`Service`}
                     items={offered.map(({ id, name: label }) => ({ value: id, label }))}
                     value={service?.id ?? null}
-                    onValueChange={(value) => value && setServiceId(value)}
+                    onValueChange={(value) => {
+                      if (!value) return
+                      setServiceId(value)
+                      // Another service brings its own length and break.
+                      setLength(null)
+                      setBuffer(null)
+                    }}
                   />
                 ) : (
                   <span className={sheet.rowHint}>{t`No services`}</span>
@@ -218,13 +281,42 @@ export const NewBookingDialog = ({
                   <Select
                     variant='plain'
                     aria-label={t`Time`}
-                    items={freeTimes.map((value) => ({ value, label: value }))}
+                    items={startTimes.map((item) => ({
+                      value: item.time,
+                      label: item.isAfterHours
+                        ? t`${ph({ time: item.time })} · after hours`
+                        : item.time,
+                    }))}
                     value={selectedTime}
                     onValueChange={(value) => value && setTime(value)}
                   />
                 ) : (
                   <span className={sheet.rowHint}>-</span>
                 )}
+              </span>
+            </div>
+            <div className={sheet.row}>
+              <span className={sheet.rowLabel}>{t`Length`}</span>
+              <span className={sheet.rowControl}>
+                <Select
+                  variant='plain'
+                  aria-label={t`Length`}
+                  items={lengthItems}
+                  value={String(durationMinutes)}
+                  onValueChange={(value) => value && setLength(Number(value))}
+                />
+              </span>
+            </div>
+            <div className={sheet.row}>
+              <span className={sheet.rowLabel}>{t`Break after`}</span>
+              <span className={sheet.rowControl}>
+                <Select
+                  variant='plain'
+                  aria-label={t`Break after`}
+                  items={bufferItems}
+                  value={String(bufferMinutes)}
+                  onValueChange={(value) => value && setBuffer(Number(value))}
+                />
               </span>
             </div>
           </div>

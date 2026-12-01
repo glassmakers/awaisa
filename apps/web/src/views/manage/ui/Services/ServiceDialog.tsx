@@ -11,6 +11,7 @@ import { maskAmountInput } from '@/shared/lib/inputMasks'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
 import { Sheet } from '@/shared/ui/Sheet/Sheet'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
+import { BUFFER_LENGTHS } from '@/views/manage/lib/staffTimes'
 import { useHasFeature } from '@/views/manage/model/usePlanAccess'
 
 interface ServiceDialogProps {
@@ -41,6 +42,7 @@ export const ServiceDialog = ({ service, categories, onClose, onSave }: ServiceD
   const [categoryId, setCategoryId] = useState(service?.categoryId ?? categories[0]?.id ?? '')
   const [durationMinutes, setDuration] = useState(service?.durationMinutes ?? 60)
   const [price, setPrice] = useState(service ? String(service.price) : '')
+  const [bufferMinutes, setBuffer] = useState(service?.bufferMinutes ?? 0)
   const [rebookDays, setRebookDays] = useState<number | null>(service?.rebookDays ?? null)
   const [deposit, setDeposit] = useState(service?.deposit ? String(service.deposit) : '')
   const [isPaymentOn, setIsPaymentOn] = useState(false)
@@ -76,6 +78,7 @@ export const ServiceDialog = ({ service, categories, onClose, onSave }: ServiceD
       price: Number(price),
       deposit: depositAmount > 0 ? depositAmount : null,
       rebookDays,
+      bufferMinutes,
       description: description.trim(),
       isPopular,
       isActive,
@@ -131,6 +134,24 @@ export const ServiceDialog = ({ service, categories, onClose, onSave }: ServiceD
                 />
               </span>
             </div>
+            <div className={sheet.row}>
+              <span className={sheet.rowLabel}>{t`Break after`}</span>
+              <span className={sheet.rowControl}>
+                <Select
+                  variant='plain'
+                  aria-label={t`Break after`}
+                  items={[...new Set([...BUFFER_LENGTHS, bufferMinutes])].map((minutes) => ({
+                    value: minutes,
+                    label:
+                      minutes === 0
+                        ? t({ message: 'None', context: 'no break after a visit' })
+                        : format.duration(minutes),
+                  }))}
+                  value={bufferMinutes}
+                  onValueChange={(value) => setBuffer(value ?? 0)}
+                />
+              </span>
+            </div>
             <label className={sheet.row}>
               <span className={sheet.rowLabel}>{t`Price`}</span>
               <span className={sheet.rowControl}>
@@ -161,7 +182,9 @@ export const ServiceDialog = ({ service, categories, onClose, onSave }: ServiceD
             )}
           </div>
           <p className={sheet.groupFooter}>
-            {t`Clients see the price and duration before booking.`}
+            {bufferMinutes > 0
+              ? t`Clients see the price and duration before booking. During the break after it nobody can book the specialist.`
+              : t`Clients see the price and duration before booking.`}
           </p>
         </section>
 

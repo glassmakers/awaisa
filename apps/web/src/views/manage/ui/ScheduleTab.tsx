@@ -137,6 +137,7 @@ export const ScheduleTab = ({ slug, business, catalog, refreshKey }: ScheduleTab
     reload,
     addBooking,
     moveBooking,
+    resizeBooking,
     cancelBooking,
     markOutcome,
     addTimeOff,
@@ -387,6 +388,16 @@ export const ScheduleTab = ({ slug, business, catalog, refreshKey }: ScheduleTab
     }
   }
 
+  // The inspector shows its own copy of the visit: it gets the new length too.
+  const handleResize = (booking: AdminBooking, durationMinutes: number) => {
+    setSelected((current) =>
+      current?.id === booking.id ? { ...current, durationMinutes } : current,
+    )
+    void resizeBooking(booking, durationMinutes)
+  }
+  const canResize = (booking: AdminBooking) =>
+    !isPast && booking.status === 'confirmed' && booking.outcome == null
+
   const handleCreate = (specialistId: string, time: string | null) => {
     if (isPast) {
       toast.show({ title: t`You cannot book on a past day`, type: 'info' })
@@ -584,6 +595,7 @@ export const ScheduleTab = ({ slug, business, catalog, refreshKey }: ScheduleTab
             onRemoveTimeOff={removeTimeOff}
             onCreateBooking={handleCreate}
             onMoveBooking={moveBooking}
+            onResizeBooking={handleResize}
             dayKey={schedule.date}
             fit={isPast ? null : fit}
             onMarkNoShow={
@@ -625,6 +637,7 @@ export const ScheduleTab = ({ slug, business, catalog, refreshKey }: ScheduleTab
                 setClientPhone(phone)
               }}
               onBookAgain={isPast ? undefined : handleBookCancelledAgain}
+              onResize={canResize(selected) ? handleResize : undefined}
               onSellProducts={
                 canSell
                   ? (booking) => {
@@ -648,6 +661,7 @@ export const ScheduleTab = ({ slug, business, catalog, refreshKey }: ScheduleTab
               setClientPhone(phone)
             }}
             onBookAgain={isPast ? undefined : handleBookCancelledAgain}
+            onResize={canResize(selected) ? handleResize : undefined}
             onSellProducts={
               canSell
                 ? (booking) => {
@@ -692,6 +706,10 @@ export const ScheduleTab = ({ slug, business, catalog, refreshKey }: ScheduleTab
           specialistId={draft.specialistId}
           specialists={schedule.specialists}
           catalog={catalog}
+          schedule={schedule}
+          dayHours={dayHours}
+          slotMinutes={business.slotMinutes}
+          nowMinutes={today && date === today.dayKey ? today.minutes : null}
           initial={draft.initial}
           onClose={() => setDraft(null)}
           onSubmit={addBooking}
