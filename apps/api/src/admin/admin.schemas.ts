@@ -26,14 +26,31 @@ const createTimeOffSchema = z
   })
 
 // A booking made by staff for a client: the phone is the client's, so it is required.
+// Staff set a visit's length and the break after it by hand (a walk-in, a long colouring):
+// minutes on a 5-minute step, like the times they may start at.
+const VISIT_MINUTES_SCHEMA = z
+  .number()
+  .int()
+  .min(5)
+  .max(12 * 60)
+  .multipleOf(5, 'Use a 5-minute step')
+const BUFFER_MINUTES_SCHEMA = z.number().int().min(0).max(120).multipleOf(5, 'Use a 5-minute step')
+
 const staffBookingSchema = createBookingSchema.extend({
   phone: z.string().trim().min(1, "Enter the client's phone number").max(32),
+  /** The visit's length; the services' own length when left out. */
+  durationMinutes: VISIT_MINUTES_SCHEMA.optional(),
+  /** The break after it; the services' own when left out. */
+  bufferMinutes: BUFFER_MINUTES_SCHEMA.optional(),
 })
 
 const moveBookingSchema = z.object({
   date: DATE_SCHEMA,
   time: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Time must be HH:MM'),
   specialistId: z.string().trim().min(1).max(64),
+  /** A new length (the lower edge dragged); the visit keeps its own when left out. */
+  durationMinutes: VISIT_MINUTES_SCHEMA.optional(),
+  bufferMinutes: BUFFER_MINUTES_SCHEMA.optional(),
 })
 
 type MoveBookingInput = z.infer<typeof moveBookingSchema>

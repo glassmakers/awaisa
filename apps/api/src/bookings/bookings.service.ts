@@ -31,7 +31,11 @@ import { cancelledText, movedByClientText, newBookingText } from '../telegram/te
 import { AvailabilityService } from './availability.service.js'
 import { Booking } from './booking.entity.js'
 import { BookingExtra } from './booking-extra.entity.js'
-import { PAYMENT_HOLD_MINUTES, UNDO_WINDOW_SECONDS } from './booking-rules.js'
+import {
+  PAYMENT_HOLD_MINUTES,
+  STAFF_WALK_IN_MINUTES,
+  UNDO_WINDOW_SECONDS,
+} from './booking-rules.js'
 import { type BookingView, bookingViewQuery, isOverlapError, toView } from './booking-shared.js'
 import type { CreateBookingInput } from './bookings.schemas.js'
 import { PaymentsService } from './payments.service.js'
@@ -63,7 +67,7 @@ export class BookingsService {
 
   /** `staffBusinessId` is set when a member books a client in from the cabinet. */
   async create(
-    input: CreateBookingInput,
+    input: CreateBookingInput & { durationMinutes?: number; bufferMinutes?: number },
     customer: Customer | null = null,
     staffBusinessId: string | null = null,
   ) {
@@ -80,15 +84,19 @@ export class BookingsService {
       input.branchId,
       input.extraServiceIds,
     )
-    const { service, services, specialistIds, branchOf } = request
+    const { service, services, branchOf } = request
     const minutes = parseTime(input.time)
-    const slot = (await this.availability.buildSlotsFor(request, input.date, now)).find(
-      (item) => item.time === formatMinutes(minutes),
-    )
-    if (!slot?.isAvailable) throw new ConflictException('This time is taken, choose another')
-
     const startsAt = businessDateTimeToUtc(input.date, minutes)
-    const endsAt = new Date(startsAt.getTime() + request.durationMinutes * 60_000)
+    // Staff may set the visit's length and the break after it by hand; clients get the services'.
+    const durationMinutes = (staffBusinessId && input.durationMinutes) || request.durationMinutes
+    const bufferMinutes =
+      staffBusinessId && input.bufferMinutes !== undefined
+        ? input.bufferMinutes
+        : request.bufferMinutes
+    const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000)
+    const candidates = staffBusinessId
+      ? await this.staffCandidates(request, input.date, startsAt, endsAt, bufferMinutes, now)
+      : await this.onlineCandidates(request, input.date, minutes, now)
     const cancelToken = randomBytes(24).toString('base64url')
     const extras = services.slice(1)
     // Paid by the client's own subscription, or by one bought with this booking: it covers the
@@ -147,9 +155,6 @@ export class BookingsService {
       input.lookPhotoId && !staffBusinessId
         ? await this.findLookPhoto(service.businessId, input.lookPhotoId)
         : null
-    const candidates = slot.specialistId
-      ? [slot.specialistId, ...specialistIds.filter((id) => id !== slot.specialistId)]
-      : specialistIds
 
     for (const candidateId of candidates) {
       try {
@@ -160,6 +165,7 @@ export class BookingsService {
             specialistId: candidateId,
             startsAt,
             endsAt,
+            bufferMinutes,
             customerName: input.name,
             customerPhone: phone,
             comment: input.comment,
@@ -300,13 +306,22 @@ export class BookingsService {
       booking.branchId ?? undefined,
       await this.extraServiceIdsOf(id),
     )
-    const slot = (await this.availability.buildSlotsFor(request, target.date, now, id)).find(
-      (item) => item.time === target.time,
+    // The visit keeps the length and break it has: staff may have set them by hand.
+    const durationMinutes = Math.round(
+      (booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000,
     )
+    const slot = (
+      await this.availability.buildSlotsFor(
+        { ...request, durationMinutes, bufferMinutes: booking.bufferMinutes },
+        target.date,
+        now,
+        id,
+      )
+    ).find((item) => item.time === target.time)
     if (!slot?.isAvailable) throw new ConflictException('This time is taken, choose another')
 
     const startsAt = businessDateTimeToUtc(target.date, parseTime(target.time))
-    const endsAt = new Date(startsAt.getTime() + request.durationMinutes * 60_000)
+    const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000)
     try {
       await this.bookings.update(
         { id },
@@ -523,6 +538,53 @@ export class BookingsService {
       [photoId, businessId],
     )
     return rows[0] ?? null
+  }
+
+  /** A client books a free slot on the place's grid; the master it found free goes first. */
+  private async onlineCandidates(
+    request: Awaited<ReturnType<AvailabilityService['resolveRequest']>>,
+    date: string,
+    minutes: number,
+    now: Date,
+  ) {
+    const slot = (await this.availability.buildSlotsFor(request, date, now)).find(
+      (item) => item.time === formatMinutes(minutes),
+    )
+    if (!slot?.isAvailable) throw new ConflictException('This time is taken, choose another')
+
+    return slot.specialistId
+      ? [slot.specialistId, ...request.specialistIds.filter((id) => id !== slot.specialistId)]
+      : request.specialistIds
+  }
+
+  /**
+   * Staff book a client in at any 5-minute step: a walk-in who has just sat down too, but not a
+   * visit that has long begun. The master must not be off then nor busy with another visit.
+   */
+  private async staffCandidates(
+    request: Awaited<ReturnType<AvailabilityService['resolveRequest']>>,
+    date: string,
+    startsAt: Date,
+    endsAt: Date,
+    bufferMinutes: number,
+    now: Date,
+  ) {
+    if (startsAt.getUTCMinutes() % 5 !== 0) throw new BadRequestException('Use a 5-minute step')
+    if (startsAt.getTime() < now.getTime() - STAFF_WALK_IN_MINUTES * 60_000) {
+      throw new BadRequestException('This time has passed')
+    }
+    const { free, isAllOff } = await this.availability.staffCandidates({
+      businessId: request.service.businessId,
+      specialistIds: request.specialistIds,
+      date,
+      startsAt,
+      endsAt,
+      busyUntil: new Date(endsAt.getTime() + bufferMinutes * 60_000),
+    })
+    if (free.length > 0) return free
+    throw new ConflictException(
+      isAllOff ? "The specialist doesn't work at this time" : 'This time is taken, choose another',
+    )
   }
 
   private saveVisit(fields: Partial<Booking>, extraServiceIds: string[]) {

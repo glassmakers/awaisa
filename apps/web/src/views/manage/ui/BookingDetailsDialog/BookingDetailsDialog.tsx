@@ -15,6 +15,7 @@ interface BookingDetailsDialogProps {
   onBookAgain?: (booking: AdminBooking) => void
   /** "Add a product" in "Visit outcome": sell products with this visit. */
   onSellProducts?: (booking: AdminBooking) => void
+  onResize?: (booking: AdminBooking, durationMinutes: number) => void
 }
 
 // On touch screens the visit opens as a compact sheet with the same inspector the desktop shows in
@@ -28,6 +29,7 @@ export const BookingDetailsDialog = ({
   onOpenClient,
   onBookAgain,
   onSellProducts,
+  onResize,
 }: BookingDetailsDialogProps) => {
   const { t } = useLingui()
 
@@ -46,6 +48,7 @@ export const BookingDetailsDialog = ({
         onOpenClient={onOpenClient}
         onBookAgain={onBookAgain}
         onSellProducts={onSellProducts}
+        onResize={onResize}
         onClose={onClose}
       />
     </Sheet>

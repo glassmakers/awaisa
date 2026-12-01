@@ -16,6 +16,9 @@ const PAYMENT_HOLD_MINUTES = 15
 // (or whenever the salon cancels); later cancellations keep it.
 const DEPOSIT_REFUND_HOURS = 24
 
+// Staff may book in a walk-in who sat down up to this long ago; earlier is a visit already over.
+const STAFF_WALK_IN_MINUTES = 30
+
 // One visit takes up to four services (the first and three after it), all by one master.
 const MAX_EXTRA_SERVICES = 3
 
@@ -27,5 +30,6 @@ export {
   BOOKING_DAYS_AHEAD,
   MIN_LEAD_MINUTES,
   REMINDER_LEAD_MINUTES,
+  STAFF_WALK_IN_MINUTES,
   UNDO_WINDOW_SECONDS,
 }

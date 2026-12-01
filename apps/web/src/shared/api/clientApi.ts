@@ -625,7 +625,13 @@ const getRecentBookings = (slug: string, since: string, signal?: AbortSignal) =>
 const moveBookingAsSalon = (
   slug: string,
   id: string,
-  input: { date: string; time: string; specialistId: string },
+  input: {
+    date: string
+    time: string
+    specialistId: string
+    durationMinutes?: number
+    bufferMinutes?: number
+  },
 ) => send<MovedBooking>('PATCH', `${manage(slug)}/bookings/${id}`, input)
 
 const upload = <Result>(path: string, file: File, fields: Record<string, string> = {}) => {

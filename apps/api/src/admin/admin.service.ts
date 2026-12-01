@@ -156,11 +156,13 @@ export class AdminService {
   }
 
   async moveBooking(business: Business, id: string, input: MoveBookingInput) {
-    const { view, previous, customerPhone } = await this.salonBookings.moveBySalon(
+    const { view, previous, isSameStart, customerPhone } = await this.salonBookings.moveBySalon(
       business.id,
       id,
       input,
     )
+    // Only the length changed: the client's time is the same, nothing to tell them.
+    if (isSameStart) return { ...view, previous }
     const movedTo = (await this.salonBookings.getStartsAt(id))?.getTime()
     // Like cancelling, the text waits for the undo window: a drag that is put back says nothing.
     setTimeout(async () => {

@@ -8,6 +8,10 @@ type Priced = { price: number; durationMinutes: number }
 const visitLength = (services: Priced[]) =>
   services.reduce((sum, service) => sum + service.durationMinutes, 0)
 
+/** The break after a visit of several services: the longest any of them asks for. */
+const visitBuffer = (services: { bufferMinutes: number }[]) =>
+  services.reduce((longest, service) => Math.max(longest, service.bufferMinutes ?? 0), 0)
+
 const visitCost = (services: Priced[]) => services.reduce((sum, service) => sum + service.price, 0)
 
 /** Masters who do every service, in the order of the first service's list. */
@@ -29,4 +33,4 @@ const noMasterMessage = (specialistId: string, isSeveral: boolean) => {
     : "This specialist doesn't do the chosen service"
 }
 
-export { mastersForAll, noMasterMessage, visitCost, visitLength }
+export { mastersForAll, noMasterMessage, visitBuffer, visitCost, visitLength }

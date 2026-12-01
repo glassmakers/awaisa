@@ -20,7 +20,10 @@ const getDayRange = (
   ]
   const ends = [
     ...(hours ? [hours.closesMinutes] : []),
-    ...bookings.map((booking) => parseClock(booking.time) + booking.durationMinutes),
+    ...bookings.map(
+      (booking) =>
+        parseClock(booking.time) + booking.durationMinutes + (booking.bufferMinutes ?? 0),
+    ),
     ...timeOff.map((item) => parseClock(item.to)),
   ]
   if (starts.length === 0) return DEFAULT_RANGE
@@ -48,7 +51,8 @@ const masterDayLoad = (
     .filter((booking) => booking.status === 'confirmed')
     .map((booking) => {
       const from = parseClock(booking.time)
-      return { from, to: from + booking.durationMinutes }
+      // The break after a visit keeps the master busy too.
+      return { from, to: from + booking.durationMinutes + (booking.bufferMinutes ?? 0) }
     })
     .sort((first, second) => first.from - second.from)
   const open = day.closesMinutes - day.opensMinutes

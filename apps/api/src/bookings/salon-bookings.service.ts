@@ -209,11 +209,20 @@ export class SalonBookingsService {
     }))
   }
 
-  /** Staff drag a booking to another time or master. Hours are not enforced: staff may stay late. */
+  /**
+   * Staff drag a booking to another time or master, or its lower edge to a new length. Hours are
+   * not enforced: staff may stay late. A visit under way may still be made longer or shorter.
+   */
   async moveBySalon(
     businessId: string,
     id: string,
-    target: { date: string; time: string; specialistId: string },
+    target: {
+      date: string
+      time: string
+      specialistId: string
+      durationMinutes?: number
+      bufferMinutes?: number
+    },
   ) {
     const booking = await this.bookings.findOne({
       where: { id, businessId },
@@ -236,11 +245,17 @@ export class SalonBookingsService {
       )
     }
     const startsAt = businessDateTimeToUtc(target.date, parseTime(target.time))
-    // The visit keeps its length: every service of it one after another.
-    const endsAt = new Date(
-      startsAt.getTime() + (booking.endsAt.getTime() - booking.startsAt.getTime()),
+    const lengthMinutes = Math.round(
+      (booking.endsAt.getTime() - booking.startsAt.getTime()) / 60_000,
     )
-    if (startsAt.getTime() < Date.now())
+    // The visit keeps its length unless staff set a new one: every service one after another.
+    const durationMinutes = target.durationMinutes ?? lengthMinutes
+    const bufferMinutes = target.bufferMinutes ?? booking.bufferMinutes
+    const endsAt = new Date(startsAt.getTime() + durationMinutes * 60_000)
+    const isSameStart =
+      startsAt.getTime() === booking.startsAt.getTime() &&
+      target.specialistId === booking.specialistId
+    if (!isSameStart && startsAt.getTime() < Date.now())
       throw new BadRequestException("A booking can't be moved into the past")
     const blocked = await this.timeOff
       .createQueryBuilder('timeOff')
@@ -264,6 +279,8 @@ export class SalonBookingsService {
       date: before.dateKey,
       time: formatMinutes(before.minutes),
       specialistId: booking.specialistId,
+      durationMinutes: lengthMinutes,
+      bufferMinutes: booking.bufferMinutes,
     }
     try {
       await this.bookings.update(
@@ -272,10 +289,12 @@ export class SalonBookingsService {
           specialistId: target.specialistId,
           startsAt,
           endsAt,
-          // A new time needs its own reminder.
-          reminderSentAt:
-            booking.reminderMinutes !== null &&
-            startsAt.getTime() - Date.now() <= booking.reminderMinutes * 60_000
+          bufferMinutes,
+          // A new time needs its own reminder; a new length keeps the one already sent.
+          reminderSentAt: isSameStart
+            ? booking.reminderSentAt
+            : booking.reminderMinutes !== null &&
+                startsAt.getTime() - Date.now() <= booking.reminderMinutes * 60_000
               ? new Date()
               : null,
         },
@@ -288,6 +307,7 @@ export class SalonBookingsService {
     return {
       view: await this.bookingsService.getView(id),
       previous,
+      isSameStart,
       customerPhone: booking.customerPhone,
     }
   }

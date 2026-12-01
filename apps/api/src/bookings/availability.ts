@@ -24,6 +24,8 @@ type BuildSlotsParams = {
   slotMinutes: number
   now: Date
   durationMinutes: number
+  /** The break after the visit: it may run past closing but not into another booking. */
+  bufferMinutes?: number
   specialistIds: string[]
   busy: BusyInterval[]
 }
@@ -39,6 +41,7 @@ const buildSlots = ({
   slotMinutes,
   now,
   durationMinutes,
+  bufferMinutes = 0,
   specialistIds,
   busy,
 }: BuildSlotsParams) => {
@@ -52,7 +55,7 @@ const buildSlots = ({
     minutes += slotMinutes
   ) {
     const startsAt = businessDateTimeToUtc(dateKey, minutes)
-    const endsAt = new Date(startsAt.getTime() + durationMinutes * MINUTE_MS)
+    const endsAt = new Date(startsAt.getTime() + (durationMinutes + bufferMinutes) * MINUTE_MS)
     const isInFuture = startsAt.getTime() >= earliestStart
     const freeSpecialistId = isInFuture
       ? (specialistIds.find((specialistId) =>
@@ -74,4 +77,4 @@ const buildSlots = ({
 }
 
 export type { BusyInterval, OpeningWindow, Slot }
-export { buildSlots }
+export { buildSlots, overlaps }

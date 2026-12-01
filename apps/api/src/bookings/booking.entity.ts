@@ -50,6 +50,14 @@ export class Booking {
   @Column({ name: 'ends_at', type: 'timestamptz' })
   endsAt: Date
 
+  /** A break after the visit: the master stays busy until `busyUntil`. */
+  @Column({ name: 'buffer_minutes', type: 'smallint', default: 0 })
+  bufferMinutes: number
+
+  /** `endsAt` + the break, kept by a database trigger; `bookings_no_overlap` guards it. */
+  @Column({ name: 'busy_until', type: 'timestamptz', insert: false, update: false })
+  busyUntil: Date
+
   @Column({ name: 'customer_name', type: 'varchar', length: 120 })
   customerName: string
 

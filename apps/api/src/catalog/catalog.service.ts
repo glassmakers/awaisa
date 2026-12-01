@@ -30,6 +30,7 @@ type CatalogView = {
     | 'price'
     | 'deposit'
     | 'rebookDays'
+    | 'bufferMinutes'
     | 'isPopular'
   > & { isActive?: boolean })[]
   specialists: (Pick<Specialist, 'id' | 'name' | 'role' | 'rating'> & {
@@ -75,6 +76,7 @@ export class CatalogService {
           price,
           deposit,
           rebookDays,
+          bufferMinutes,
           isPopular,
           isActive,
         }) => ({
@@ -86,6 +88,7 @@ export class CatalogService {
           price,
           deposit,
           rebookDays,
+          bufferMinutes,
           isPopular,
           ...(includeInactive ? { isActive } : {}),
         }),

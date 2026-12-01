@@ -14,6 +14,8 @@ type Service = {
   deposit?: number | null
   /** «Пора прийти снова» after this many days; null = no reminder. */
   rebookDays?: number | null
+  /** A break after the visit (minutes): the master stays busy, the client is not told. */
+  bufferMinutes?: number
   isPopular: boolean
   isActive?: boolean
 }
@@ -610,6 +612,8 @@ type AdminBooking = Booking & {
   outcome?: VisitOutcome | null
   paidAmount?: number | null
   paymentMethod?: PaymentMethod | null
+  /** The break after the visit (minutes): the master stays busy, the client has gone. */
+  bufferMinutes?: number
   subscriptionId?: string | null
   certificateCode?: string | null
   certificateAmount?: number | null
@@ -786,7 +790,13 @@ type ClientCard = {
 type RecentBooking = AdminBooking & { createdAt: string }
 
 type MovedBooking = Booking & {
-  previous: { date: string; time: string; specialistId: string }
+  previous: {
+    date: string
+    time: string
+    specialistId: string
+    durationMinutes: number
+    bufferMinutes: number
+  }
 }
 
 type TimeOff = {
@@ -843,7 +853,12 @@ type UpdateBusinessInput = Partial<
 type ServiceInput = Pick<
   Service,
   'categoryId' | 'name' | 'description' | 'durationMinutes' | 'price' | 'isPopular'
-> & { isActive: boolean; deposit: number | null; rebookDays: number | null }
+> & {
+  isActive: boolean
+  deposit: number | null
+  rebookDays: number | null
+  bufferMinutes: number
+}
 
 type SpecialistInput = Pick<Specialist, 'name' | 'role' | 'serviceIds'> & {
   isActive: boolean
@@ -923,6 +938,10 @@ type CreateBookingInput = {
   channel?: BookingChannel
   /** «Хочу так»: a work photo of this place the client wants to look like. */
   lookPhotoId?: string
+  /** Staff only: the visit's length set by hand (5-minute step); the services' own when left out. */
+  durationMinutes?: number
+  /** Staff only: the break after the visit; the services' own when left out. */
+  bufferMinutes?: number
 }
 
 type PromotionKind = 'happy_hours' | 'first_visit' | 'promo_code'
