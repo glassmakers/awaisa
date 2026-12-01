@@ -21,42 +21,46 @@
   display: none;
 }
 
-/* Two picture cards a row (three in a wide panel is never the case: it stays phone-wide). */
+/* In the booking the categories are full 44pt capsules, as tall as the controls around them. */
+.chips > button {
+  flex: none;
+  min-height: var(--control-height-md);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+/* Two cards a row (the panel stays phone-wide on wide screens too). */
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
 }
 
-/* The catalog's offer card in small: the picture is the card, the scrim carries the words. */
+/* The photo on top, the words under it on the card's own surface: no scrim to read through. */
 .card {
   position: relative;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  aspect-ratio: 3 / 4;
   overflow: clip;
   isolation: isolate;
-  border-radius: var(--radius-card);
-  background: var(--tint);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
   box-shadow: var(--shadow-sm);
-  color: #fff;
-  text-shadow: var(--card-text-shadow);
+  color: var(--color-foreground);
   cursor: pointer;
 }
 
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: var(--card-scrim);
+.media {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--tint);
 }
 
 .image {
   position: absolute;
   inset: 0;
-  z-index: -2;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -74,10 +78,15 @@
   cursor: pointer;
 }
 
-.card[data-chosen] {
-  box-shadow:
-    inset 0 0 0 3px var(--color-primary),
-    var(--shadow-sm);
+/* The ring sits over the photo too. */
+.card[data-chosen]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--color-primary);
+  pointer-events: none;
 }
 
 .card:has(.input:focus-visible) {
@@ -85,6 +94,7 @@
   outline-offset: 2px;
 }
 
+/* «Хит»: the site's own mark, a filled fire on a small white circle in the photo's corner. */
 .hit {
   position: absolute;
   top: var(--space-2);
@@ -123,38 +133,43 @@
 
 .caption {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
-  padding: var(--space-3);
+  padding: 10px var(--space-3) var(--space-3);
 }
 
+/* Two lines' height for every name, so cards of a row end level. */
 .name {
   display: -webkit-box;
+  min-height: 2.5em;
   overflow: hidden;
   font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   line-height: 1.25;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
 .meta {
-  color: rgb(255 255 255 / 0.85);
+  color: var(--color-muted-foreground);
   font-size: var(--text-footnote);
   font-variant-numeric: tabular-nums;
 }
 
+/* The first free time: a green dot and plain text, no tinted capsule («слишком ИИшно»). */
 .soon {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  margin-top: 2px;
-  font-size: var(--text-xs);
-  font-weight: var(--font-weight-semibold);
+  gap: 6px;
+  margin-top: var(--space-1);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-footnote);
 }
 
 .soon::before {
   content: "";
+  flex: none;
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
