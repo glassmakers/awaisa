@@ -57,9 +57,9 @@
 
 .inner {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
   width: 100%;
   max-width: var(--layout-container-width);
   height: 60px;
@@ -96,44 +96,72 @@
   box-shadow: var(--focus-ring);
 }
 
+/* The place sits by ✕ on the left: centred between a 44pt ✕ and the wider language capsule it
+   drifted and crowded the address. */
 .title {
   display: flex;
   align-items: center;
-  justify-content: center;
-  justify-self: center;
   gap: 10px;
   min-width: 0;
   min-height: 48px;
-  padding: 0 var(--space-3);
-  border-radius: var(--radius-full);
   color: var(--color-foreground);
-}
-
-.title:active {
-  background: var(--color-fill);
-}
-
-.title:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
 }
 
 .text {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
 .heading {
+  max-width: 100%;
+  overflow: hidden;
+  color: var(--color-foreground);
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.heading h1 {
+  display: inline;
+  font: inherit;
+}
+
+.heading:focus-visible,
+.place:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
 }
 
 .place {
-  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 100%;
+  padding: 0;
+  border: none;
+  background: none;
   color: var(--color-muted-foreground);
+  font: inherit;
   font-size: var(--text-xs);
+}
+
+button.place {
+  cursor: pointer;
+}
+
+.place svg {
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+
+.address {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }

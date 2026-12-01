@@ -1,32 +1,23 @@
+/* Docked to the screen's foot, edge to edge, no rounded island ("убери углы и прижми края, лучше
+   не нужно делать островком"): glass with a hairline on top and room for the home indicator. */
 .bar {
   position: fixed;
   right: 0;
-  bottom: calc(var(--space-2) + env(safe-area-inset-bottom));
+  bottom: 0;
   left: 0;
-  width: min(calc(100% - var(--space-6)), 520px);
-  margin: 0 auto;
+  width: 100%;
+  margin: 0;
   z-index: 40;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  /* The same inset around the button before and after everything is chosen: at 8 here and 6 on
-     the ready bar the button jumped in size between the two ("why are the sizes different"). */
-  --bar-inset: 6px;
-
-  padding: var(--bar-inset) var(--bar-inset) var(--bar-inset) var(--space-5);
-  /* A capsule on one line; with large system text the button drops under the total and the bar
-     becomes a rounded rect instead of a stretched pill. */
-  /* Concentric with the 52pt capsule button (half its height plus the inset), as on the ready
-     bar: at the md height's 22 + 6 the bar's corner was tighter than the button's
-     ("the radii do not match"). */
-  border-radius: calc(var(--control-height-lg) / 2 + var(--bar-inset));
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
+  border-radius: 0;
   background: var(--color-material);
   backdrop-filter: var(--blur-material);
-  box-shadow:
-    inset 0 0 0 0.5px var(--color-material-border),
-    var(--shadow-md);
+  box-shadow: 0 -0.5px 0 var(--color-border);
 }
 
 @media (max-width: 399px) {
@@ -61,7 +52,7 @@
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  font-size: var(--text-title3);
+  font-size: var(--text-title2);
   font-weight: var(--font-weight-bold);
   line-height: 1.2;
   letter-spacing: var(--tracking-tight);
@@ -340,13 +331,10 @@
    rounded rect bar and button read as square). The leaf is concentric with the capsule like the
    button, half its height on the same 6 inset: the owner chose that over a rounded square
    ("make it concentric"), the red month band keeps it a calendar. */
+/* Ready to book: the calendar leaf leads, square like every leaf ("иконка календаря всегда должна
+   быть квадратной"). */
 .bar[data-ready] {
-  --leaf-radius: calc(var(--control-height-lg) / 2);
-
-  /* The leaf on the same 6 inset as the button: at 10 the gap on the left read as too wide
-     ("the gap is too big"). */
-  padding: var(--bar-inset);
-  border-radius: var(--radius-full);
+  --leaf-radius: 12px;
 }
 
 .barInfo[data-ready] {

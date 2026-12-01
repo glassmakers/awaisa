@@ -1,0 +1,93 @@
+/* One capsule, two parts: the language (globe and code) and the theme (half circle). */
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  height: 36px;
+  padding: 0 var(--space-2) 0 10px;
+  border: none;
+  border-radius: var(--radius-full);
+  background: var(--color-fill);
+  color: var(--color-foreground);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+/* A 44pt tap target around the 36pt capsule. */
+:where(.trigger) {
+  position: relative;
+}
+
+.trigger::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0;
+}
+
+.trigger svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+.code {
+  font-size: var(--text-footnote);
+  font-weight: var(--font-weight-medium);
+  line-height: 1;
+}
+
+.divider {
+  width: 0.5px;
+  height: 16px;
+  margin: 0 var(--space-1);
+  background: var(--color-border);
+}
+
+.trigger:active {
+  scale: 0.97;
+}
+
+.trigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+@media (hover: hover) {
+  .trigger:hover {
+    background: var(--color-fill-hover);
+  }
+}
+
+.panel {
+  display: grid;
+  gap: var(--space-4);
+  width: min(300px, calc(100vw - 48px));
+  padding: var(--space-1);
+}
+
+.group {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.caption {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-left: var(--space-1);
+  color: var(--color-muted-foreground);
+  font-size: var(--text-footnote);
+  font-weight: var(--font-weight-medium);
+}
+
+.caption svg {
+  width: 15px;
+  height: 15px;
+}
+
+.note {
+  margin: 0;
+  color: var(--color-muted-foreground);
+  font-size: var(--text-xs);
+  text-align: center;
+}

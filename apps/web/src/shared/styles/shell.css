@@ -16,6 +16,11 @@
   /* Picture cards (services, places, masters, «Looks» and its deck): one radius, strict but
      not square (the owner tried square card corners → 4-6). */
   --radius-card: 12px;
+  /* Booking lists as plates: each row its own surface 2pt apart (`--plate-gap`), nearly square
+     inside (`--radius-plate`), the group rounded on the outside (`--radius-group`). */
+  --radius-plate: 4px;
+  --radius-group: var(--radius-2xl);
+  --plate-gap: 2px;
   --card-text-shadow: 0 1px 2px rgb(0 0 0 / 0.55), 0 0 14px rgb(0 0 0 / 0.3);
 
   /* Phones: the mascot with the search field, then category chips. */

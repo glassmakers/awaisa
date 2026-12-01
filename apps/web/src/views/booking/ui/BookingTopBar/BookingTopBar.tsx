@@ -1,12 +1,13 @@
 'use client'
 
 import { useLingui } from '@lingui/react/macro'
-import { X } from '@phosphor-icons/react/ssr'
+import { CaretDown, MapPin, X } from '@phosphor-icons/react/ssr'
 import type { MouseEvent } from 'react'
 import { BusinessTile } from '@/entities/business'
 import type { Business } from '@/shared/api/types'
 import { Link as NextLink, useRouter } from '@/shared/i18n/navigation'
 import { useSheetDrag } from '@/shared/ui/Sheet/useSheetDrag'
+import { BookingPreferences } from '../BookingPreferences/BookingPreferences'
 import styles from './BookingTopBar.module.css'
 
 interface BookingTopBarProps {
@@ -15,6 +16,10 @@ interface BookingTopBarProps {
   isModal?: boolean
   /** The steps as thin segments under the bar, like a story's progress (done, the open one). */
   progress?: { id: string; isDone: boolean; isCurrent: boolean }[]
+  /** Where the client is booking: always in sight under the place's name, whichever step. */
+  address?: string | null
+  /** Several branches: the address line opens the branch step. */
+  onChangeBranch?: () => void
 }
 
 // Over the page it was opened from, closing is “back” (that page, its scroll, its state); opened
@@ -30,7 +35,13 @@ const useClose = (isModal: boolean) => {
 
 // Booking opens like a page in Telegram's in-app browser: a sheet over the dimmed site, its own
 // bar with the place and a close button - all attention on the form.
-export const BookingTopBar = ({ business, isModal = false, progress }: BookingTopBarProps) => {
+export const BookingTopBar = ({
+  business,
+  isModal = false,
+  progress,
+  address,
+  onChangeBranch,
+}: BookingTopBarProps) => {
   const close = useClose(isModal)
   const router = useRouter()
   const { t } = useLingui()
@@ -51,15 +62,35 @@ export const BookingTopBar = ({ business, isModal = false, progress }: BookingTo
         >
           <X aria-hidden />
         </NextLink>
-        {/* The place is a big tap target back to its page, like a chat header in Telegram. */}
-        <NextLink href={`/${business.slug}`} className={styles.title}>
+        {/* The place and where it is: the name back to its page, like a chat header in
+            Telegram; the address so the client always sees where they are booking. */}
+        <div className={styles.title}>
           <BusinessTile name={business.name} logoUrl={business.logoUrl} size='sm' />
           <span className={styles.text}>
-            <h1 className={styles.heading}>{t`Booking`}</h1>
-            <span className={styles.place}>{business.name}</span>
+            <NextLink href={`/${business.slug}`} className={styles.heading}>
+              <h1>{business.name}</h1>
+            </NextLink>
+            {address &&
+              (onChangeBranch ? (
+                <button
+                  type='button'
+                  className={styles.place}
+                  onClick={onChangeBranch}
+                  aria-label={t`Branch: ${address}. Change`}
+                >
+                  <MapPin aria-hidden />
+                  <span className={styles.address}>{address}</span>
+                  <CaretDown aria-hidden />
+                </button>
+              ) : (
+                <span className={styles.place}>
+                  <MapPin aria-hidden />
+                  <span className={styles.address}>{address}</span>
+                </span>
+              ))}
           </span>
-        </NextLink>
-        <span className={styles.spacer} aria-hidden />
+        </div>
+        <BookingPreferences />
       </div>
       {progress && (
         // A picture of how far along, read out as a progress bar; the steps are changed from

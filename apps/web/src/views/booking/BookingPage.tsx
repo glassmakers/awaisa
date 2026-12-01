@@ -603,7 +603,13 @@ export const BookingPage = ({
       style={{ '--place-tint': pickTint(business.name) } as CSSProperties}
     >
       <div className={styles.wash} aria-hidden />
-      <BookingTopBar business={business} isModal={isModal} progress={progress} />
+      <BookingTopBar
+        business={business}
+        isModal={isModal}
+        progress={progress}
+        address={(chosenBranch ?? form.branches[0])?.address ?? null}
+        onChangeBranch={form.branches.length > 1 ? () => openStep('branch') : undefined}
+      />
       <Container className={styles.layout} data-reviewing={isReviewing || undefined}>
         <div className={styles.steps}>
           {isQuickShown && quickService && (
@@ -765,6 +771,7 @@ export const BookingPage = ({
                     value={form.specialistId}
                     onChange={form.selectSpecialist}
                     onReselect={form.finishEditing}
+                    serviceId={form.serviceId}
                   />
                 </BookingStep>
               )}

@@ -133,9 +133,8 @@
      under a short step, halfway up the panel. */
   .bar {
     position: sticky;
-    bottom: var(--space-4);
+    bottom: 0;
     padding-top: var(--space-6);
-    padding-bottom: var(--space-4);
     z-index: 40;
     margin-top: auto;
   }
@@ -147,7 +146,7 @@
   .page .bar > * {
     position: relative;
     inset: auto;
-    width: min(calc(100% - var(--space-8)), 520px);
+    width: 100%;
   }
 }
 

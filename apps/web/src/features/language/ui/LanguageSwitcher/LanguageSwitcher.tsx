@@ -4,10 +4,12 @@ import { Select } from '@awaisa/ui/Select'
 import { useLingui } from '@lingui/react/macro'
 import { LOCALE_NAMES, LOCALES, localizePath, useLocale, usePathname } from '@/shared/i18n'
 import { isLocale, LOCALE_COOKIE } from '@/shared/i18n/locales'
+import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl'
 
 interface LanguageSwitcherProps {
-  /** `plain` in a Settings row: borderless, the value on the right. */
-  variant?: 'default' | 'plain'
+  /** `plain` in a Settings row: borderless, the value on the right; `segments` - all three side
+   *  by side (the booking's language and theme popover). */
+  variant?: 'default' | 'plain' | 'segments'
 }
 
 const ITEMS = LOCALES.map((locale) => ({ value: locale, label: LOCALE_NAMES[locale] }))
@@ -27,6 +29,18 @@ export const LanguageSwitcher = ({ variant = 'default' }: LanguageSwitcherProps)
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`
     const { search, hash } = window.location
     window.location.assign(`${localizePath(`${pathname}${search}`, next)}${hash}`)
+  }
+
+  if (variant === 'segments') {
+    return (
+      <SegmentedControl
+        label={t`Language`}
+        size='sm'
+        items={ITEMS}
+        value={locale}
+        onChange={handleChange}
+      />
+    )
   }
 
   return (
