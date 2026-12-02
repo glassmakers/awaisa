@@ -638,6 +638,10 @@ msgstr "{hidden, plural, other {# суроо}}"
 msgid "{hidden, plural, one {# review} other {# reviews}}"
 msgstr "{hidden, plural, other {# пикир}}"
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "{hidden} more"
+msgstr "дагы {hidden}"
+
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
 msgid "{hiddenCount, plural, one {client} other {clients}}"
 msgstr "{hiddenCount, plural, one {кардар} other {кардар}}"
@@ -1455,6 +1459,7 @@ msgid "All set"
 msgstr "Баары даяр"
 
 #: src/features/calendarFeed/ui/CalendarFeedGroup/CalendarFeedSheet.tsx
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
 msgid "All specialists"
 msgstr "Бардык усталар"
 
@@ -1535,8 +1540,8 @@ msgid "Another amount"
 msgstr "Дагы сумма"
 
 #: src/views/booking/ui/BookingSuccess/BookingSuccess.tsx
-msgid "Another booking at {place} · after {time} ›"
-msgstr "{place} жайына дагы жазылуу · {time} кийин ›"
+msgid "Another booking · after {time}"
+msgstr "Дагы жазылуу · {time} кийин"
 
 #: src/views/manage/ui/Masters/MasterPaySheet.tsx
 msgid "Another rate for a service"
@@ -2028,7 +2033,6 @@ msgid "Booked again"
 msgstr "Кайра жазылышты"
 
 #: src/views/booking/ui/BookingSheetPlaceholder/BookingSheetPlaceholder.tsx
-#: src/views/booking/ui/BookingTopBar/BookingTopBar.tsx
 #: src/views/insights/config/labels.ts
 #: src/views/manage/ui/BookingDetailsDialog/BookingDetailsDialog.tsx
 #: src/views/manage/ui/BranchesTab/BookingLinks.tsx
@@ -2162,6 +2166,10 @@ msgstr "Филиал өчүрүлдү"
 #: src/views/manage/ui/BranchesTab/BranchesTab.tsx
 msgid "Branch saved"
 msgstr "Филиал сакталды"
+
+#: src/views/booking/ui/BookingTopBar/BookingTopBar.tsx
+msgid "Branch: {address}. Change"
+msgstr "Филиал: {address}. Алмаштыруу"
 
 #: src/views/manage/manageTabs.ts
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
@@ -3861,6 +3869,10 @@ msgstr "Кызмат издөө"
 msgid "Find a service, pick a time: no calls."
 msgstr "Кызматты табыңыз, убакытты тандаңыз: чалуусуз."
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "Find a specialist"
+msgstr "Чеберди табуу"
+
 #: src/views/manage/ui/ScheduleTab.tsx
 msgid "Find room for a service"
 msgstr "Кызматка орун табуу"
@@ -3893,6 +3905,10 @@ msgstr "Биринчи сап: {values}"
 msgid "First visit"
 msgstr "Биринчи визит"
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "first who is free"
+msgstr "биринчи бош болгон"
+
 #: src/views/manage/ui/FiscalTab/FiscalTab.tsx
 msgid "Fiscal receipts for products and paid visits."
 msgstr "Товарлар жана визит төлөмдөрү үчүн фискалдык чектер."
@@ -3904,6 +3920,10 @@ msgstr "Визиттер жана сатуулар боюнча фискалды
 #: src/views/manage/ui/ImportSheet/ImportSheet.tsx
 msgid "Fix the columns"
 msgstr "Тилкелерди оңдоо"
+
+#: src/features/followMaster/ui/FollowButton.tsx
+msgid "Follow"
+msgstr "Көз салуу"
 
 #: src/features/followMaster/ui/FollowButton.tsx
 msgid "Follow {name}"
@@ -4656,9 +4676,14 @@ msgid "Kept before: won’t hide on its own"
 msgstr "Мурда калтырылган: өзү жашырылбайт"
 
 #: src/features/language/ui/LanguageSwitcher/LanguageSwitcher.tsx
+#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
 #: src/views/bookings/ui/AccountSettings/AccountSettings.tsx
 msgid "Language"
 msgstr "Тил"
+
+#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
+msgid "Language and theme"
+msgstr "Тил жана көрүнүш"
 
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
 #: src/views/manage/ui/MailingSheet/MailingSheet.tsx
@@ -5173,7 +5198,6 @@ msgid "Monthly goal"
 msgstr "Айлык максат"
 
 #: src/features/calendarFeed/ui/CalendarFeedGroup/CalendarFeedSheet.tsx
-#: src/views/booking/ui/BookingSuccess/BookingSuccess.tsx
 #: src/views/bookings/ui/UpcomingBooking/UpcomingBooking.tsx
 #: src/views/feed/ui/FeedActions.tsx
 #: src/views/manage/ui/BookingInspector/BookingInspector.tsx
@@ -5689,6 +5713,10 @@ msgstr "Аты жок"
 #: src/views/manage/ui/Masters/MasterScheduleSheet.tsx
 msgid "No new bookings will open on these days"
 msgstr "Бул күндөргө жаңы жазылуулар ачылбайт"
+
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "No one by that name"
+msgstr "Мындай ат менен эч ким жок"
 
 #: src/views/feed/ui/WorkReviewsSheet.tsx
 msgid "No one has written about this service yet: be the first after your visit."
@@ -7944,6 +7972,10 @@ msgctxt "password is saved, masculine"
 msgid "Saved"
 msgstr "Сакталган"
 
+#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
+msgid "Saved on this phone"
+msgstr "Ушул телефондо сакталат"
+
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 #: src/features/ticketView/ui/TicketViewer.tsx
 #: src/views/publicProfile/ui/ProfileSheet.tsx
@@ -9192,6 +9224,7 @@ msgid "The visit no longer fits at {time}, choose a time"
 msgstr "Визит эми {time} убактысына батпайт, убакытты тандаңыз"
 
 #: src/features/theme/ui/ThemeSwitcher/ThemeSwitcher.tsx
+#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
 msgid "Theme"
 msgstr "Көрүнүш темасы"
 
@@ -10231,7 +10264,6 @@ msgid "Who would you like?"
 msgstr "Кимге жазыласыз?"
 
 #: src/views/booking/BookingPage.tsx
-#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
 msgid "whoever is free"
 msgstr "ким бош болсо"
 

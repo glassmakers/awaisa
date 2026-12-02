@@ -22,7 +22,11 @@
   /* A ticket reads from its left edge, also inside a centred screen («You are booked»). */
   text-align: start;
   mask:
-    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub-height) - var(--actions-height, 0px)), transparent 98%, #000)
+    radial-gradient(
+      circle var(--notch) at 0 calc(100% - var(--stub-height) - var(--actions-height, 0px)),
+      transparent 98%,
+      #000
+    )
     left / 51% 100% no-repeat,
     radial-gradient(
       circle var(--notch) at 100% calc(100% - var(--stub-height) - var(--actions-height, 0px)),

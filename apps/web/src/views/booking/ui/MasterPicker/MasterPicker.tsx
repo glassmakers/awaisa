@@ -106,7 +106,10 @@ export const MasterPicker = ({
 }: MasterPickerProps) => {
   const { t } = useLingui()
   const locale = useLocale()
-  const rating = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+  const rating = new Intl.NumberFormat(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  })
   const [query, setQuery] = useState('')
   const [isAllShown, setIsAllShown] = useState(false)
   const isBig = specialists.length >= SEARCH_FROM
@@ -153,7 +156,7 @@ export const MasterPicker = ({
             avatar={
               <PersonAvatar
                 name={specialist.name}
-                src={specialist.photoUrl}
+                src={specialist.photoUrl ?? undefined}
                 size='lg'
                 className={styles.face}
               />
