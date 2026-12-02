@@ -4670,7 +4670,6 @@ msgid "Kept before: won’t hide on its own"
 msgstr "Kept before: won’t hide on its own"
 
 #: src/features/language/ui/LanguageSwitcher/LanguageSwitcher.tsx
-#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
 #: src/views/bookings/ui/AccountSettings/AccountSettings.tsx
 msgid "Language"
 msgstr "Language"
@@ -7966,10 +7965,6 @@ msgctxt "password is saved, masculine"
 msgid "Saved"
 msgstr "Saved"
 
-#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
-msgid "Saved on this phone"
-msgstr "Saved on this phone"
-
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 #: src/features/ticketView/ui/TicketViewer.tsx
 #: src/views/publicProfile/ui/ProfileSheet.tsx
@@ -9218,7 +9213,6 @@ msgid "The visit no longer fits at {time}, choose a time"
 msgstr "The visit no longer fits at {time}, choose a time"
 
 #: src/features/theme/ui/ThemeSwitcher/ThemeSwitcher.tsx
-#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
 msgid "Theme"
 msgstr "Theme"
 

@@ -4676,7 +4676,6 @@ msgid "Kept before: won’t hide on its own"
 msgstr "Мурда калтырылган: өзү жашырылбайт"
 
 #: src/features/language/ui/LanguageSwitcher/LanguageSwitcher.tsx
-#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
 #: src/views/bookings/ui/AccountSettings/AccountSettings.tsx
 msgid "Language"
 msgstr "Тил"
@@ -7972,10 +7971,6 @@ msgctxt "password is saved, masculine"
 msgid "Saved"
 msgstr "Сакталган"
 
-#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
-msgid "Saved on this phone"
-msgstr "Ушул телефондо сакталат"
-
 #: src/features/profileStyle/ui/ProfileStyleSheet/ProfileStyleSheet.tsx
 #: src/features/ticketView/ui/TicketViewer.tsx
 #: src/views/publicProfile/ui/ProfileSheet.tsx
@@ -9224,7 +9219,6 @@ msgid "The visit no longer fits at {time}, choose a time"
 msgstr "Визит эми {time} убактысына батпайт, убакытты тандаңыз"
 
 #: src/features/theme/ui/ThemeSwitcher/ThemeSwitcher.tsx
-#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
 msgid "Theme"
 msgstr "Көрүнүш темасы"
 
