@@ -26,7 +26,7 @@ export const Avatars: Story = {
       <Avatar name='Эрлан' size='xl' src={face('#c99470', '#111', '#f3e1c7')} />
     </div>
   ),
-  parameters: { design: figma('4:72') },
+  parameters: { design: figma('94:265') },
 }
 
 export const Skeletons: Story = {
@@ -41,6 +41,7 @@ export const Skeletons: Story = {
 
 export const Sheet: Story = {
   name: 'Dialog variant=sheet',
+  parameters: { design: figma('96:274') },
   render: () => (
     <Dialog defaultOpen>
       <DialogContent variant='sheet'>
@@ -82,10 +83,14 @@ const ToastButtons = () => {
   )
 }
 
-export const Toasts: Story = { render: () => <ToastButtons /> }
+export const Toasts: Story = {
+  render: () => <ToastButtons />,
+  parameters: { design: figma('95:350') },
+}
 
 export const RightClickMenu: Story = {
   name: 'ContextMenu (right click)',
+  parameters: { design: figma('95:276') },
   render: () => (
     <ContextMenu
       menu={

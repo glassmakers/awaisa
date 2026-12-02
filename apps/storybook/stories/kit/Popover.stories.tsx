@@ -2,6 +2,7 @@ import { Button } from '@awaisa/ui/Button'
 import { Popover } from '@awaisa/ui/Popover'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
 import { type ComponentProps, useState } from 'react'
+import { figma } from '../fixtures'
 
 const Anchored = (props: Partial<ComponentProps<typeof Popover>>) => {
   const [anchor, setAnchor] = useState<HTMLElement | null>(null)
@@ -41,11 +42,12 @@ const meta = {
     label: 'Запись',
     children: null,
   },
+  parameters: { design: figma('96:259') },
 } satisfies Meta<typeof Popover>
 
 export default meta
 type Story = StoryObj<typeof meta>
 
-export const Bottom: Story = { args: { side: 'bottom' } }
-export const Top: Story = { args: { side: 'top' } }
-export const Right: Story = { args: { side: 'right' } }
+export const Bottom: Story = { args: { side: 'bottom' }, parameters: { design: figma('96:239') } }
+export const Top: Story = { args: { side: 'top' }, parameters: { design: figma('96:244') } }
+export const Right: Story = { args: { side: 'right' }, parameters: { design: figma('96:249') } }

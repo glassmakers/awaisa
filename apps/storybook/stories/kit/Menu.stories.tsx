@@ -33,7 +33,7 @@ const meta = {
       </div>
     ),
   ],
-  parameters: { design: figma('5:48') },
+  parameters: { design: figma('95:258') },
 } satisfies Meta<typeof Menu>
 
 export default meta

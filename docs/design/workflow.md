@@ -23,7 +23,7 @@ Figma-файл **«Awaisa Booking»** (fileKey `eCm9Pv8AEFhvJ0YABLBetv`) - ис�
 ## 1. Сначала Figma
 
 - Новый или изменённый компонент сначала рисуется в Figma **как компонент** (symbol), а состояния - **вариантами** (`State=Default / Selected / Today / Off`, `Count=2 / 3 / 4`, `Content=Service / Master / Time`). Состояние, которого нет в Figma, в коде не появляется.
-- Компоненты лежат на странице **Components** в **нумерованных разделах** (section): `1. Иконки`, `2. Аватары`, `3. Контролы`, `4. Списки и меню`, `5. Запись · талон и стопка`, `6. Запись · время`, `7. Отзывы`. Новый компонент идёт в подходящий раздел; нет такого - новый раздел со следующим номером (`8. …`) и одной строкой подписи, что в нём.
+- Компоненты лежат на странице **Components** в **нумерованных разделах** (section): `1. Иконки`, `2. Аватары`, `3. Контролы`, `4. Списки и меню`, `5. Запись · талон и стопка`, `6. Запись · время`, `7. Отзывы`, `8. Кит · кнопки и поля`, `9. Кит · выбор`, `10. Кит · меню и окна`. Новый компонент идёт в подходящий раздел; нет такого - новый раздел со следующим номером (`8. …`) и одной строкой подписи, что в нём.
 - Имена в Figma - английские, как у компонента в коде или его роли («Ticket stack», «Day card», «Booking bar»). Цвета, размеры и шрифты - переменные из раздела Foundations, те же, что в `packages/tokens`.
 
 ## 2. Потом история в Storybook
@@ -83,8 +83,21 @@ pnpm --filter storybook screenshots:update
 | `views/booking/ui/PlaceReviews` | Review thread `33:170` | Review/PlaceReviews (Review thread) |
 | `entities/review` `ReviewItem` | Review item `33:151` | Review/ReviewItem (Review item) |
 | `entities/review` `Stars` | Stars `33:150` | Review/Stars |
-| `@awaisa/ui` Button, Switch, Select, Menu, Popover, Toggle, поля, выбор, аватары, шиты, тосты | Button/Large `5:61`, Switch `19:45`, Menu `5:48`, Search field `36:796`, Avatar `4:72` | Kit/* |
+| `@awaisa/ui` Button | Kit/Button `90:328` (Variant × Size) | Kit/Button |
+| `@awaisa/ui` Input, Field, OtpField | Kit/Input `92:215`, Kit/Field `92:268`, Kit/OtpField `92:299` | Kit/Fields |
+| `@awaisa/ui` Select | Kit/Select trigger `92:248`, Kit/Select list `95:287` | Kit/Select |
+| `@awaisa/ui` Checkbox, Radio, RadioCard, RadioGroup inset | Kit/Checkbox `94:215`, Kit/Radio `94:220`, Kit/RadioCard `94:297`, Kit/RadioGroup · Inset `94:298` | Kit/Choices |
+| `@awaisa/ui` Switch | Kit/Switch `94:227` | Kit/Switch |
+| `@awaisa/ui` Toggle, ToggleGroup | Kit/Toggle `94:252` | Kit/Toggle |
+| `@awaisa/ui` Menu, MenuItem, MenuGroup, MenuSubmenu | Kit/Menu `95:258`, Kit/Menu item `95:257` | Kit/Menu |
+| `@awaisa/ui` ContextMenu | Kit/ContextMenu `95:276` | Kit/More (ContextMenu) |
+| `@awaisa/ui` Popover | Kit/Popover `96:259` | Kit/Popover |
+| `@awaisa/ui` Dialog (modal, sheet, panel) | Kit/Dialog `96:299` | Kit/More (Dialog variant=sheet) |
+| `@awaisa/ui` Toast | Kit/Toast `95:350` | Kit/More (Toasts) |
+| `@awaisa/ui` Avatar, Skeleton | Kit/Avatar `94:265`, Kit/Skeleton `94:266` | Kit/More |
 
 Ждут слияния редизайна записи (PR #165, ветка `feat/booking-redesign`): `BookingPreferences` (Figma «Locale button» `49:219`, «Preferences menu» `49:223`) и полоски загрузки на карточках дней. Их истории добавляются после слияния, вместе с обновлением эталонов для изменившихся компонентов.
+
+Кит `@awaisa/ui` перенесён в Figma как есть (разделы 8–10) для редизайна: его компоненты привязаны к отдельной коллекции переменных **«Kit (code)»** (Light / Dark) - это токены `packages/tokens` один в один (`color/*`, `radius/*`, `space/*`, `control-height/*`, у каждой переменной код `var(--…)`), и к стилям теней `kit/shadow-sm|md|lg`. Новые значения из коллекции «Theme» (редизайн записи) в кит пока не подставлены: при редизайне меняется сначала Figma, потом токены и код.
 
 Новый компонент добавляется в эту таблицу в том же PR, где появилась его история.

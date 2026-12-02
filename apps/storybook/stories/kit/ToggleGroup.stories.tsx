@@ -1,5 +1,6 @@
 import { Toggle, ToggleGroup } from '@awaisa/ui/ToggleGroup'
 import type { Meta, StoryObj } from '@storybook/nextjs-vite'
+import { figma } from '../fixtures'
 
 const TIMES = ['10:00', '10:30', '11:00', '13:30', '14:00', '15:30', '17:00', '18:30']
 
@@ -16,6 +17,7 @@ const meta = {
       ))}
     </ToggleGroup>
   ),
+  parameters: { design: figma('94:252') },
 } satisfies Meta<typeof ToggleGroup>
 
 export default meta

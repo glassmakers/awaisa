@@ -8,7 +8,7 @@ import { figma } from '../fixtures'
 const meta = {
   title: 'Kit/Fields',
   component: Field,
-  parameters: { design: figma('36:796') },
+  parameters: { design: figma('92:268') },
 } satisfies Meta<typeof Field>
 
 export default meta
@@ -47,5 +47,13 @@ const Otp = ({ isInvalid = false }: { isInvalid?: boolean }) => {
   )
 }
 
-export const Code: Story = { name: 'OtpField', render: () => <Otp /> }
-export const CodeInvalid: Story = { name: 'OtpField · invalid', render: () => <Otp isInvalid /> }
+export const Code: Story = {
+  name: 'OtpField',
+  render: () => <Otp />,
+  parameters: { design: figma('92:299') },
+}
+export const CodeInvalid: Story = {
+  name: 'OtpField · invalid',
+  render: () => <Otp isInvalid />,
+  parameters: { design: figma('92:286') },
+}
