@@ -138,3 +138,37 @@ jobs:
             apps/web/e2e-report
             apps/web/e2e-results
           retention-days: 7
+
+  # Storybook builds (a broken story fails the PR), then every story in both themes is compared
+  # with its reference picture (apps/storybook/visual/__screenshots__/linux). It runs in
+  # Playwright's own Linux image, the one `pnpm --filter storybook screenshots:update` takes the
+  # pictures in, so fonts and rendering are the same; keep its tag equal to @playwright/test.
+  storybook:
+    name: Storybook build and screenshots
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.0-noble
+      options: --ipc=host
+    env:
+      CI: 'true'
+      HOME: /root
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @awaisa/tokens build
+      - run: pnpm --filter storybook build-storybook
+      - run: pnpm --filter storybook screenshots
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: storybook-screenshots
+          path: |
+            apps/storybook/playwright-report
+            apps/storybook/test-results
+          retention-days: 7

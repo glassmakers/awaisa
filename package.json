@@ -13,6 +13,8 @@
     "db:up": "docker compose up -d postgres redis",
     "db:down": "docker compose down",
     "test:e2e": "pnpm --filter web test:e2e",
+    "storybook": "pnpm --filter @awaisa/tokens build && pnpm --filter storybook storybook",
+    "build-storybook": "pnpm --filter @awaisa/tokens build && pnpm --filter storybook build-storybook",
     "db:seed": "pnpm --filter api seed:demo",
     "test:ux": "pnpm --filter @awaisa/ux-tests ux",
     "test:a11y": "pnpm --filter @awaisa/ux-tests test:a11y",

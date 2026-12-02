@@ -8,6 +8,7 @@ allowBuilds:
   sharp: false
   unrs-resolver: false
   "@nestjs/core": false
+  esbuild: false
 
 minimumReleaseAgeExclude:
   - '@nestjs/config@12.1.1'

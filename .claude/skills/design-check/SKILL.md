@@ -9,14 +9,16 @@ The owner spends a lot of time explaining what not to do. This skill makes sure 
 
 ## Before writing UI
 
-1. Read `docs/design/README.md` (philosophy, which rule wins) and `docs/design/patterns.md` in full.
-2. For each part you are about to build, name the existing component it will use (`@awaisa/ui/*`, `shared/ui/*`, entity UI). Create local markup only if nothing fits, and say why.
-3. If the request is about size or space, plan spacing changes only, and ask before redesigning a component.
+1. Read `docs/design/README.md` (philosophy, which rule wins), `docs/design/patterns.md` in full and `docs/design/workflow.md` (Figma → Storybook → screen).
+2. Find the component in Figma «Awaisa Booking» (Components page). A new or changed component is drawn there first, with variants, in a numbered section; then built or updated as a story in `apps/storybook` at Figma's exact values (`get_design_context`), one story per variant with `parameters.design`; only then put on a screen.
+3. For each part you are about to build, name the existing component it will use (`@awaisa/ui/*`, `shared/ui/*`, entity UI). Create local markup only if nothing fits, and say why.
+4. If the request is about size or space, plan spacing changes only, and ask before redesigning a component.
 
 ## Before showing the result
 
 Take screenshots (phone 375px and desktop; dark theme too if colours changed) and go through this checklist. Fix every «no» before showing.
 
+- [ ] Every component changed or added has its story in Storybook, compared side by side with its Figma variant (`get_screenshot` next to the story's screenshot), in light and dark; the reference pictures are updated (`pnpm --filter storybook screenshots:update`) only for intended changes.
 - [ ] Looks like it belongs with `docs/design/references/good/`, not with `references/bad/`.
 - [ ] Nothing duplicates an existing component with local markup (the worst offence).
 - [ ] Harmony: neighbours share height, radius, fill shade and type size; all rows in a group are the same height. Measure it (`getBoundingClientRect` in the browser), never judge by eye.
