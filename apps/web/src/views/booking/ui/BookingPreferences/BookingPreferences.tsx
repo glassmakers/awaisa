@@ -18,7 +18,8 @@ export const BookingPreferences = () => {
 
   return (
     <Menu
-      label={t`Language and theme`}
+      // The visible code leads the name (WCAG 2.5.3): «RU, Language and theme».
+      label={`${locale.toUpperCase()}, ${t`Language and theme`}`}
       className={styles.trigger}
       trigger={
         <span className={styles.capsule}>

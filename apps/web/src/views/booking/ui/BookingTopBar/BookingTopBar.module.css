@@ -167,7 +167,10 @@
   font-size: var(--text-xs);
 }
 
+/* A 24pt target (WCAG 2.5.8) without moving the line: padded out, pulled back by margins. */
 button.place {
+  margin-block: -5px;
+  padding-block: 5px;
   cursor: pointer;
 }
 
