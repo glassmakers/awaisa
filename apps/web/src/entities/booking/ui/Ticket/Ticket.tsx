@@ -12,6 +12,8 @@ import styles from './Ticket.module.css'
 interface TicketProps {
   booking: Booking
   footer?: ReactNode
+  /** A row of actions at the ticket's own foot, like a pass in Wallet (inside the card). */
+  actions?: ReactNode
   onCodeClick?: (code: string) => void
   /** Makes the whole ticket a button (e.g. show it full screen). */
   onOpen?: () => void
@@ -27,6 +29,7 @@ const getBookingCode = (id: string) => id.replace(/-/g, '').slice(0, 8).toUpperC
 export const Ticket = ({
   booking,
   footer,
+  actions,
   onCodeClick,
   onOpen,
   headerAction,
@@ -123,6 +126,7 @@ export const Ticket = ({
           </div>
           {!isDraft && <Barcode value={booking.id} />}
         </div>
+        {actions && <div className={styles.actions}>{actions}</div>}
       </div>
       {footer && <div className={styles.footer}>{footer}</div>}
     </article>

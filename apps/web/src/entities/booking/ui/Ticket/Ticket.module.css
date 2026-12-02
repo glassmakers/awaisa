@@ -22,10 +22,10 @@
   /* A ticket reads from its left edge, also inside a centred screen («You are booked»). */
   text-align: start;
   mask:
-    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub-height)), transparent 98%, #000)
+    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub-height) - var(--actions-height, 0px)), transparent 98%, #000)
     left / 51% 100% no-repeat,
     radial-gradient(
-      circle var(--notch) at 100% calc(100% - var(--stub-height)),
+      circle var(--notch) at 100% calc(100% - var(--stub-height) - var(--actions-height, 0px)),
       transparent 98%,
       #000
     )
@@ -376,4 +376,17 @@ button.code {
   .meta {
     font-size: var(--text-xs);
   }
+}
+
+/* Actions at the ticket's own foot, like a pass in Wallet: a hairline, then the row. Over the
+   stretched «Show the ticket» button, so they take their own taps. */
+.actions {
+  position: relative;
+  z-index: 2;
+  border-top: 0.5px solid var(--color-border);
+}
+
+/* The tear line's notches stay on the perforation when the actions row sits under the stub. */
+.ticket:has(> .actions) {
+  --actions-height: calc(var(--control-height-md) + 0.5px);
 }
