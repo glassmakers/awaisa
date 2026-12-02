@@ -9,6 +9,9 @@
   z-index: 60;
   overflow-x: hidden;
   overflow-y: auto;
+  /* The scrollbar's room stays reserved: when the form gave way to «Вы записаны» the sheet was
+     short for a moment, the bar went and came back and everything jumped sideways. */
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   /* The browser's own scroll to a tapped field glides too: it jumped 110px at once from Name to
      Phone with the keyboard up. Scrolls the form makes itself say how they move. */
