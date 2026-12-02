@@ -115,7 +115,12 @@
   line-height: 1.2;
 }
 
+/* The name is a 44pt target without moving the lines: padded out, pulled back by margins. The
+   address line below sits over its lower half. */
 .heading {
+  display: block;
+  margin-block: -13px;
+  padding-block: 13px;
   max-width: 100%;
   overflow: hidden;
   color: var(--color-foreground);
@@ -138,6 +143,8 @@
 }
 
 .place {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 3px;

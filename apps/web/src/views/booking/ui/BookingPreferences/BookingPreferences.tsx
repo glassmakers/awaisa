@@ -28,10 +28,12 @@ export const BookingPreferences = () => {
         aria-expanded={isOpen}
         onClick={() => setIsOpen((open) => !open)}
       >
-        <Globe aria-hidden />
-        <span className={styles.code}>{locale.toUpperCase()}</span>
-        <span className={styles.divider} aria-hidden />
-        <CircleHalf aria-hidden />
+        <span className={styles.capsule}>
+          <Globe aria-hidden />
+          <span className={styles.code}>{locale.toUpperCase()}</span>
+          <span className={styles.divider} aria-hidden />
+          <CircleHalf aria-hidden />
+        </span>
       </button>
       <Popover
         open={isOpen}
