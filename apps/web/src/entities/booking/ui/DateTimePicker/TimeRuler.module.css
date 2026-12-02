@@ -19,8 +19,44 @@
   width: calc(var(--band) + 10px);
   height: 76px;
   border-radius: var(--radius-lg);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
+  /* Brightest at the needle, where the visit starts, thinning toward its end. */
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary) 24%, transparent),
+    color-mix(in srgb, var(--color-primary) 8%, transparent)
+  );
   pointer-events: none;
+  transform-origin: 16px center;
+  /* It follows the dial: while it turns the band draws in to the needle, and when it stops the
+     band springs back out over the visit's length. Transform and opacity only. */
+  transition:
+    scale 460ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 200ms var(--ease-standard),
+    width 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@starting-style {
+  .band {
+    scale: 0.2 1;
+    opacity: 0;
+  }
+}
+
+.frame[data-moving] .band {
+  scale: 0.3 0.9;
+  opacity: 0.6;
+  transition:
+    scale 180ms var(--ease-standard),
+    opacity 180ms var(--ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .frame[data-moving] .band {
+    scale: 1;
+    opacity: 1;
+    transition: none;
+  }
 }
 
 /* The time under the needle, large - the one thing this step asks for. */

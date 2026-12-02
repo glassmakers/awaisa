@@ -45,6 +45,8 @@ export const TimeRuler = ({
   const trackRef = useRef<HTMLFieldSetElement>(null)
   const hasShown = useRef(false)
   const settleTimer = useRef<number | undefined>(undefined)
+  const stillTimer = useRef<number | undefined>(undefined)
+  const frameRef = useRef<HTMLDivElement>(null)
   // A finger resting on the dial: no pull until it lets go.
   const isHolding = useRef(false)
   // Until the dial is touched, one line says how it works.
@@ -78,7 +80,13 @@ export const TimeRuler = ({
     setCentered(startIndex)
   }, [slotsKey])
 
-  useEffect(() => () => window.clearTimeout(settleTimer.current), [])
+  useEffect(
+    () => () => {
+      window.clearTimeout(settleTimer.current)
+      window.clearTimeout(stillTimer.current)
+    },
+    [],
+  )
 
   // A mouse wheel turns the ruler: it has no other sideways gesture.
   useEffect(() => {
@@ -110,6 +118,13 @@ export const TimeRuler = ({
     }
     centeredRef.current = index
     setCentered(index)
+    // The band draws in while the dial turns (set by hand: no render per scrolled frame).
+    frameRef.current?.setAttribute('data-moving', '')
+    window.clearTimeout(stillTimer.current)
+    stillTimer.current = window.setTimeout(
+      () => frameRef.current?.removeAttribute('data-moving'),
+      160,
+    )
     // Settled between two ticks (a mouse wheel, a jerky scroll): pull to the nearest one.
     window.clearTimeout(settleTimer.current)
     settleTimer.current = window.setTimeout(settle, 140)
@@ -165,7 +180,7 @@ export const TimeRuler = ({
         </span>
       </div>
 
-      <div className={styles.frame}>
+      <div ref={frameRef} className={styles.frame}>
         {isFree && (
           <span
             className={styles.band}

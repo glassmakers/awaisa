@@ -51,16 +51,17 @@
   flex: none;
   align-items: center;
   justify-content: center;
-  width: 44px;
-  height: 44px;
+  /* As big as the masters' faces beside it (the kit avatar's `lg`). */
+  width: 56px;
+  height: 56px;
   border-radius: var(--radius-full);
   background: var(--color-fill);
   color: var(--color-muted-foreground);
 }
 
 .any svg {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
 }
 
 .text {
