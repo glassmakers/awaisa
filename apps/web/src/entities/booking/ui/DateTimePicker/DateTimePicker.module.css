@@ -23,6 +23,21 @@
   background: var(--color-surface);
 }
 
+/* Figma «Day card»: the weekday over the number on a 16-radius card, today in the accent; no
+   month line. */
+.days > * {
+  gap: 1px;
+  border-radius: 16px;
+}
+
+.days > [data-today]:not([data-pressed]) {
+  color: var(--color-link);
+}
+
+.month {
+  display: none;
+}
+
 /* Times are one-line controls: capsules, like every other. */
 .slots > * {
   border-radius: var(--radius-full);
@@ -34,9 +49,9 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-regular);
+  font-size: 11px;
+  line-height: 14px;
+  font-weight: var(--font-weight-medium);
   opacity: 0.75;
 }
 
@@ -51,7 +66,7 @@
 .dayNumber {
   font-size: var(--text-xl);
   line-height: var(--text-xl-line-height);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-bold);
 }
 
 /* A line of what the step waits for, right on the sheet: no card around a lone text. */
@@ -160,4 +175,8 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+[data-today] > .weekday {
+  opacity: 1;
 }

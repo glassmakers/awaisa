@@ -72,8 +72,10 @@ export const Ticket = ({
         )}
         <div className={styles.main}>
           <header className={styles.brand}>
-            <Mascot className={styles.brandMark} />
-            <span>{booking.business.name}</span>
+            <span className={styles.brandTile} aria-hidden='true'>
+              <Mascot className={styles.brandMark} />
+            </span>
+            <span className={styles.brandName}>{booking.business.name}</span>
             {isCancelled ? (
               <span className={styles.status}>{t`Cancelled`}</span>
             ) : headerAction ? (

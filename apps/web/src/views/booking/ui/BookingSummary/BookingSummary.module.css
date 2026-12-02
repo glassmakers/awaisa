@@ -15,7 +15,8 @@
   gap: var(--space-2) var(--space-3);
   padding: var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom));
   border-radius: 0;
-  background: var(--color-material);
+  /* Figma «Booking bar»: the nearly solid glass (94%), not the thin material. */
+  background: var(--color-chrome);
   backdrop-filter: var(--blur-material);
   box-shadow: 0 -0.5px 0 var(--color-border);
 }
@@ -29,9 +30,12 @@
 
 /* Concentric with the capsule bar: the button is a capsule too, as in Liquid Glass toolbars. */
 .bar .barButton {
+  min-height: 56px;
   margin-left: auto;
-  padding-inline: var(--space-5);
+  padding-inline: 22px;
   border-radius: var(--radius-full);
+  font-size: var(--text-input);
+  font-weight: var(--font-weight-medium);
 }
 
 /* A small basis keeps the total and a long action ("Choose a specialist") on one line on phones;
@@ -52,10 +56,9 @@
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  font-size: var(--text-title2);
+  font-size: var(--text-lg);
   font-weight: var(--font-weight-bold);
-  line-height: 1.2;
-  letter-spacing: var(--tracking-tight);
+  line-height: 26px;
   font-variant-numeric: tabular-nums;
 }
 
@@ -66,8 +69,9 @@
   width: 0;
   min-width: 100%;
   overflow: hidden;
-  color: var(--color-muted-foreground);
-  font-weight: var(--font-weight-medium);
+  /* Figma: the next step as a link, regular weight. */
+  color: var(--color-link);
+  font-weight: var(--font-weight-regular);
   font-size: var(--text-footnote);
   line-height: var(--text-footnote-line-height);
   text-overflow: ellipsis;
@@ -309,13 +313,9 @@
   font-weight: var(--font-weight-semibold);
 }
 
-/* The ticket rests on a tray of the page colour, like a pass in Wallet, so it stands apart from
-   the sheet (a dark ticket on a dark sheet merged into it). */
+/* Figma «Ваша запись»: the pass lies right on the sheet, no tray. */
 .ticket {
   margin-bottom: var(--space-4);
-  padding: var(--space-4);
-  border-radius: var(--radius-2xl);
-  background: var(--color-background);
 }
 
 .srOnly {
@@ -415,24 +415,29 @@
   flex: none;
   flex-direction: column;
   overflow: hidden;
-  width: var(--control-height-lg);
+  width: var(--control-height-md);
   aspect-ratio: 1;
+  /* Figma «Calendar leaf»: a white sheet whatever the theme, a hairline and a soft shadow. */
+  border: 1px solid rgb(0 0 0 / 0.1);
   border-radius: var(--leaf-radius);
-  background: var(--color-elevated);
-  box-shadow: inset 0 0 0 0.5px var(--color-border);
-  color: var(--color-foreground);
+  background: #fff;
+  box-shadow: 0 1.76px 5.28px rgb(0 0 0 / 0.12);
+  color: #1c1c1f;
   text-align: center;
 }
 
 .barLeafMonth {
   /* Lower in the band: in the round leaf a month at its very top was cut by the curve. */
-  padding: 7px 0 2px;
-  background: var(--color-danger-strong);
-  color: var(--color-primary-foreground);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+  background: #cc2926;
+  color: #fff;
   font-size: 9px;
-  font-weight: var(--font-weight-semibold);
-  line-height: 1.2;
-  letter-spacing: 0.06em;
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -441,23 +446,14 @@
   flex: 1;
   align-items: center;
   justify-content: center;
-  font-size: var(--text-title3);
-  font-weight: var(--font-weight-bold);
+  font-size: 21px;
+  font-weight: var(--font-weight-semibold);
   line-height: 1;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
 /* The time leads the second line in the label colour: the leaf says the day, this the hour. */
 .barTime {
-  color: var(--color-foreground);
-  font-weight: var(--font-weight-semibold);
   font-variant-numeric: tabular-nums;
-}
-
-.barChevron {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  margin-left: var(--space-1);
-  color: var(--color-tertiary-foreground);
 }

@@ -158,3 +158,54 @@
   outline: 2px solid var(--color-ring);
   outline-offset: 2px;
 }
+
+/* The booking form's thread (Figma «Review item»): a 40pt face, the name 16 medium, the date 15,
+   stars 15, the words 16. */
+.review[data-size="lg"] {
+  padding: 14px 0;
+}
+
+.review[data-size="lg"] .post {
+  grid-template-columns: 40px minmax(0, 1fr);
+}
+
+.review[data-size="lg"] .face[data-size] {
+  width: 40px;
+  height: 40px;
+}
+
+.review[data-size="lg"] .post[data-replied]::before {
+  top: 48px;
+  left: 19.5px;
+}
+
+.review[data-size="lg"] .body {
+  gap: 4px;
+}
+
+.review[data-size="lg"] .author,
+.review[data-size="lg"] .authorButton {
+  font-size: var(--text-input);
+  line-height: var(--text-title3-line-height);
+  font-weight: var(--font-weight-medium);
+}
+
+.review[data-size="lg"] .date {
+  font-size: var(--text-body);
+  line-height: var(--text-body-line-height);
+}
+
+.review[data-size="lg"] .stars {
+  gap: 2px;
+}
+
+.review[data-size="lg"] .stars svg {
+  width: 15px;
+  height: 15px;
+}
+
+.review[data-size="lg"] .text {
+  margin-top: 0;
+  font-size: var(--text-input);
+  line-height: var(--text-title3-line-height);
+}

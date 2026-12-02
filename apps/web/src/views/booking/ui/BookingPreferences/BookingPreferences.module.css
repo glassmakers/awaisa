@@ -16,9 +16,10 @@
   align-items: center;
   gap: var(--space-1);
   height: 36px;
-  padding: 0 var(--space-2) 0 10px;
+  /* Figma «Locale button»: a raised white capsule, the theme glyph in a 30pt cell at its end. */
+  padding: 0 var(--space-1) 0 10px;
   border-radius: var(--radius-full);
-  background: var(--color-fill);
+  background: var(--color-elevated);
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
@@ -31,13 +32,21 @@
 .code {
   font-size: var(--text-footnote);
   font-weight: var(--font-weight-medium);
-  line-height: 1;
+  line-height: var(--text-footnote-line-height);
+}
+
+.theme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
 }
 
 .divider {
   width: 0.5px;
   height: 16px;
-  margin: 0 var(--space-1);
+  margin-left: 3px;
   background: var(--color-border);
 }
 

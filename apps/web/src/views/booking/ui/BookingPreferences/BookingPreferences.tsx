@@ -26,7 +26,9 @@ export const BookingPreferences = () => {
           <Globe aria-hidden />
           <span className={styles.code}>{locale.toUpperCase()}</span>
           <span className={styles.divider} aria-hidden />
-          <CircleHalf aria-hidden />
+          <span className={styles.theme}>
+            <CircleHalf aria-hidden />
+          </span>
         </span>
       }
     >

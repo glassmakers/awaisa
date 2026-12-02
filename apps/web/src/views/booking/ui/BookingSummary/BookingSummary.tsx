@@ -4,7 +4,7 @@ import { Button } from '@awaisa/ui/Button'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, ph } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight, CaretUp } from '@phosphor-icons/react/ssr'
+import { CaretRight } from '@phosphor-icons/react/ssr'
 import { type CSSProperties, type ReactNode, useState } from 'react'
 import { BusinessTile, pickTint } from '@/entities/business'
 import type { PriceQuote, Service } from '@/shared/api/types'
@@ -182,7 +182,6 @@ export const BookingSummary = ({
             <span className={styles.barPrice}>
               {total !== null ? format.price(total) : (paidWith?.label ?? '')}
               {discount && <span className={styles.barDiscount}>−{discount.percent}%</span>}
-              <CaretUp className={styles.barChevron} aria-hidden />
             </span>
             <span
               className={styles.barHint}

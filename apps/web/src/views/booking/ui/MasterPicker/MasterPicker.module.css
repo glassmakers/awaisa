@@ -55,8 +55,8 @@
   width: 56px;
   height: 56px;
   border-radius: var(--radius-full);
-  background: var(--color-fill);
-  color: var(--color-muted-foreground);
+  background: var(--color-subtle);
+  color: var(--color-foreground);
 }
 
 .any svg {
@@ -75,8 +75,9 @@
 .name {
   overflow: hidden;
   color: var(--color-foreground);
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   font-weight: var(--font-weight-medium);
+  line-height: var(--text-title3-line-height);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -96,13 +97,12 @@
 .free {
   flex: none;
   color: var(--color-muted-foreground);
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   font-variant-numeric: tabular-nums;
 }
 
 .free[data-strong] {
   color: var(--color-foreground);
-  font-weight: var(--font-weight-semibold);
 }
 
 .check {
@@ -110,6 +110,14 @@
   width: 20px;
   height: 20px;
   color: var(--color-link);
+}
+
+/* Figma «List row» Double: a chevron at the row's end, the check only on the chosen one. */
+.chevron {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--color-tertiary-foreground);
 }
 
 .more {
@@ -123,7 +131,7 @@
   background: var(--color-surface);
   color: var(--color-link);
   font: inherit;
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   cursor: pointer;
 }
 

@@ -1,7 +1,7 @@
 'use client'
 
 import { useLingui } from '@lingui/react/macro'
-import { CaretDown, Check, UsersThree } from '@phosphor-icons/react/ssr'
+import { CaretDown, CaretRight, Check, UsersThree } from '@phosphor-icons/react/ssr'
 import { type ReactNode, useState } from 'react'
 import { ANY_SPECIALIST_ID, useNextSlot } from '@/entities/booking'
 import { PersonAvatar } from '@/entities/business'
@@ -90,7 +90,11 @@ const MasterRow = ({
           {free}
         </span>
       )}
-      {isChosen && <Check className={styles.check} aria-hidden />}
+      {isChosen ? (
+        <Check className={styles.check} aria-hidden />
+      ) : (
+        <CaretRight className={styles.chevron} aria-hidden />
+      )}
     </label>
   )
 }

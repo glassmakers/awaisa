@@ -68,6 +68,7 @@ export const PlaceReviews = ({ slug, businessName, service }: PlaceReviewsProps)
       <MoreFade
         hiddenCount={Math.min(summary.items.length, OPENED) - SHOWN}
         isOpen={isOpen}
+        surface='card'
         isLessFloating={false}
         onToggle={() => setIsOpen((current) => !current)}
         label={t`${plural(Math.min(summary.items.length, OPENED) - SHOWN, { one: '# review', other: '# reviews' })}`
@@ -77,7 +78,7 @@ export const PlaceReviews = ({ slug, businessName, service }: PlaceReviewsProps)
       >
         <ul className={styles.list}>
           {summary.items.slice(0, isOpen ? OPENED : SHOWN).map((review) => (
-            <ReviewItem key={review.id} review={review} businessName={businessName} />
+            <ReviewItem key={review.id} review={review} businessName={businessName} size='lg' />
           ))}
         </ul>
       </MoreFade>

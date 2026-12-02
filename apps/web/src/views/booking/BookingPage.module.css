@@ -267,15 +267,16 @@
   grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
   gap: 0 var(--space-3);
-  min-height: 52px;
-  padding: var(--space-1) var(--space-4);
+  /* Figma «List row» Single: 56 tall, 20 in on the left, 16 on the right, 16pt words. */
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4) var(--space-1) 20px;
 }
 
 .group .fieldRow > label {
   padding-left: 0;
   margin: 0;
   color: var(--color-foreground);
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   font-weight: var(--font-weight-regular);
 }
 
@@ -297,9 +298,9 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 52px;
-  padding: var(--space-1) var(--space-4);
-  font-size: var(--text-body);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4) var(--space-1) 20px;
+  font-size: var(--text-input);
   cursor: pointer;
 }
 
@@ -341,13 +342,13 @@ button.fieldRow {
 }
 
 .extraLabel {
-  font-size: var(--text-body);
+  font-size: var(--text-input);
 }
 
 .extraValue {
   justify-self: end;
   color: var(--color-muted-foreground);
-  font-size: var(--text-body);
+  font-size: var(--text-input);
 }
 
 /* "I want this": the look as a small square on the row's right, before Remove. */
@@ -360,8 +361,8 @@ button.fieldRow {
 }
 
 .extraChevron {
-  width: 12px;
-  height: 12px;
+  width: 20px;
+  height: 20px;
   color: var(--color-tertiary-foreground);
 }
 
@@ -372,7 +373,7 @@ button.fieldRow {
   background: none;
   color: var(--color-link);
   font: inherit;
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   cursor: pointer;
 }
 
@@ -496,13 +497,16 @@ button.fieldRow {
 }
 
 .stackLeafMonth {
-  padding: 2px 0 1px;
-  background: var(--system-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+  background: #cc2926;
   color: #fff;
-  font-size: 8px;
-  font-weight: var(--font-weight-semibold);
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -510,8 +514,10 @@ button.fieldRow {
   flex: 1;
   display: grid;
   place-items: center;
-  font-size: var(--text-title3);
+  color: #1c1c1f;
+  font-size: 21px;
   font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
