@@ -68,7 +68,11 @@ export const BookingTopBar = ({
           <BusinessTile name={business.name} logoUrl={business.logoUrl} size='sm' />
           <span className={styles.text}>
             <NextLink href={`/${business.slug}`} className={styles.heading}>
-              <h1>{business.name}</h1>
+              {/* The sheet's heading is still «Booking», read before the place's name. */}
+              <h1>
+                <span className={styles.srOnly}>{t`Booking`}: </span>
+                {business.name}
+              </h1>
             </NextLink>
             {address &&
               (onChangeBranch ? (

@@ -2033,6 +2033,7 @@ msgid "Booked again"
 msgstr "Кайра жазылышты"
 
 #: src/views/booking/ui/BookingSheetPlaceholder/BookingSheetPlaceholder.tsx
+#: src/views/booking/ui/BookingTopBar/BookingTopBar.tsx
 #: src/views/insights/config/labels.ts
 #: src/views/manage/ui/BookingDetailsDialog/BookingDetailsDialog.tsx
 #: src/views/manage/ui/BranchesTab/BookingLinks.tsx

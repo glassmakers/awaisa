@@ -119,6 +119,7 @@
    address line below sits over its lower half. */
 .heading {
   display: block;
+  position: relative;
   margin-block: -13px;
   padding-block: 13px;
   max-width: 100%;
@@ -127,6 +128,15 @@
   font-size: var(--text-body);
   font-weight: var(--font-weight-semibold);
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
   white-space: nowrap;
 }
 
