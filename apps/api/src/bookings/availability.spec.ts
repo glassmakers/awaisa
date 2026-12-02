@@ -1,5 +1,5 @@
 import { businessDateTimeToUtc } from '../common/business-time.js'
-import { buildSlots } from './availability.js'
+import { buildSlots, dayLoad } from './availability.js'
 
 const DATE = '2026-11-10'
 const BEFORE_OPENING = businessDateTimeToUtc(DATE, 8 * 60)
@@ -117,5 +117,26 @@ describe('buildSlots', () => {
     })
 
     expect(slots.map((slot) => slot.time)).toEqual(['09:00', '09:15', '09:30', '09:45', '10:00'])
+  })
+})
+
+describe('dayLoad', () => {
+  const slots = (free: number, taken: number) => [
+    ...Array.from({ length: free }, () => ({ isAvailable: true })),
+    ...Array.from({ length: taken }, () => ({ isAvailable: false })),
+  ]
+
+  it('is null on a closed day', () => {
+    expect(dayLoad([])).toEqual({ load: null, free: 0 })
+  })
+
+  it('is the share of taken times', () => {
+    expect(dayLoad(slots(3, 1))).toEqual({ load: 0.25, free: 3 })
+    expect(dayLoad(slots(0, 5))).toEqual({ load: 1, free: 0 })
+    expect(dayLoad(slots(6, 0))).toEqual({ load: 0, free: 6 })
+  })
+
+  it('rounds to hundredths', () => {
+    expect(dayLoad(slots(2, 1)).load).toBe(0.33)
   })
 })

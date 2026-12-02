@@ -4137,6 +4137,10 @@ msgstr "Full menu"
 msgid "Full width"
 msgstr "Full width"
 
+#: src/entities/booking/ui/DateTimePicker/DateTimePicker.tsx
+msgid "fully booked"
+msgstr "fully booked"
+
 #: src/entities/business/ui/BusinessCard/LiveStatus.tsx
 msgid "Fully booked for now"
 msgstr "Fully booked for now"

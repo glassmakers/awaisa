@@ -9,7 +9,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 import type { TimeSlot } from '@/shared/api/types'
 import { useFormat } from '@/shared/i18n/useFormat'
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState'
-import { addDayKey, type BookingDay } from '../../lib/bookingUtils'
+import { addDayKey, type BookingDay, LOAD_QUARTERS } from '../../lib/bookingUtils'
 import styles from './DateTimePicker.module.css'
 import { TimeRuler } from './TimeRuler'
 
@@ -148,6 +148,19 @@ export const DateTimePicker = ({
           </span>
           <span className={styles.dayNumber}>{day.dayOfMonth}</span>
           <span className={styles.month}>{format.monthShort(day.key)}</span>
+          {/* Figma «Day card»: four short lines, the quarters of the day already taken. */}
+          {day.loadQuarters !== undefined && !day.isClosed && (
+            <span className={styles.load} aria-hidden='true'>
+              {Array.from({ length: LOAD_QUARTERS }, (_, index) => (
+                <span
+                  // biome-ignore lint/suspicious/noArrayIndexKey: four fixed lines never reorder
+                  key={index}
+                  className={styles.loadLine}
+                  data-taken={index < (day.loadQuarters ?? 0) || undefined}
+                />
+              ))}
+            </span>
+          )}
           {/* The whole date is read after what the card shows, not instead of it: the name keeps
               the visible words, so voice control finds «Today» (WCAG 2.5.3). */}
           <span className={styles.srOnly}>
@@ -155,7 +168,7 @@ export const DateTimePicker = ({
               day.isClosed
                 ? t`${ph({ day: format.dayLong(day.key) })}, closed`
                 : format.dayLong(day.key)
-            }`}
+            }${day.loadQuarters === LOAD_QUARTERS && !day.isClosed ? `, ${t`fully booked`}` : ''}`}
           </span>
         </Toggle>
       ))}

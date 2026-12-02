@@ -56,6 +56,7 @@ import type {
   CreatedTimeOff,
   CreateTimeOffInput,
   Customer,
+  DayLoad,
   Expense,
   ExpenseInput,
   ExpenseList,
@@ -227,6 +228,27 @@ const getAvailability = (
   if (branchId) query.set('branchId', branchId)
   if (extraServiceIds?.length) query.set('extraServiceIds', extraServiceIds.join(','))
   return request<Availability>(`/availability?${query}`, { signal })
+}
+
+/** How full each day is from `from` on, for the day cards' load lines. */
+const getDayLoads = (
+  {
+    branchId,
+    extraServiceIds,
+    ...params
+  }: {
+    serviceId: string
+    specialistId: string
+    from: string
+    branchId?: string
+    extraServiceIds?: string[]
+  },
+  signal?: AbortSignal,
+) => {
+  const query = new URLSearchParams(params)
+  if (branchId) query.set('branchId', branchId)
+  if (extraServiceIds?.length) query.set('extraServiceIds', extraServiceIds.join(','))
+  return request<DayLoad[]>(`/availability/days?${query}`, { signal })
 }
 
 const getMyProfileSettings = (signal?: AbortSignal) =>
@@ -1188,6 +1210,7 @@ export {
   savePushToken,
   deletePushToken,
   getAvailability,
+  getDayLoads,
   getMyProfileSettings,
   getProfile,
   updateMyProfileSettings,

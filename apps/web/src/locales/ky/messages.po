@@ -4143,6 +4143,10 @@ msgstr "Бүт меню"
 msgid "Full width"
 msgstr "Толук туурасына"
 
+#: src/entities/booking/ui/DateTimePicker/DateTimePicker.tsx
+msgid "fully booked"
+msgstr "баары бош эмес"
+
 #: src/entities/business/ui/BusinessCard/LiveStatus.tsx
 msgid "Fully booked for now"
 msgstr "Жакынкы күндөр бош эмес"

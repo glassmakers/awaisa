@@ -1,4 +1,4 @@
-import type { Availability, Booking, CreatedBooking, NextFree } from '@awaisa/contracts'
+import type { Availability, Booking, CreatedBooking, DayLoad, NextFree } from '@awaisa/contracts'
 import {
   Body,
   Controller,
@@ -27,6 +27,8 @@ import {
   bookingTokenSchema,
   type CreateBookingInput,
   createBookingSchema,
+  type DayLoadsQuery,
+  dayLoadsQuerySchema,
   type MoveByClientInput,
   moveBookingSchema,
   type NextFreeQuery,
@@ -61,6 +63,12 @@ export class BookingsController {
     @Query({ schema: availabilityQuerySchema }) query: AvailabilityQuery,
   ): Promise<Availability> {
     return this.availability.getAvailability(query)
+  }
+
+  @Cached({ ttl: 15, tags: ['availability'] })
+  @Get('availability/days')
+  getDayLoads(@Query({ schema: dayLoadsQuerySchema }) query: DayLoadsQuery): Promise<DayLoad[]> {
+    return this.availability.getDayLoads(query)
   }
 
   @Cached({ ttl: 20, tags: ['availability'], maxAge: 10 })

@@ -38,6 +38,44 @@
   display: none;
 }
 
+/* Figma «Day card» load: four 8×3 lines 2pt apart, 11pt above the card's foot; taken quarters
+   in the label's quiet colour (the link blue on today, white on the chosen day), free ones a fill. */
+.days > * {
+  position: relative;
+}
+
+.load {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  display: flex;
+  gap: 2px;
+  translate: -50% 0;
+}
+
+.loadLine {
+  width: 8px;
+  height: 3px;
+  border-radius: 1.5px;
+  background: var(--color-subtle);
+}
+
+.loadLine[data-taken] {
+  background: var(--color-muted-foreground);
+}
+
+[data-today] .loadLine[data-taken] {
+  background: var(--color-link);
+}
+
+[data-pressed] .loadLine {
+  background: rgb(255 255 255 / 0.32);
+}
+
+[data-pressed] .loadLine[data-taken] {
+  background: #fff;
+}
+
 /* Times are one-line controls: capsules, like every other. */
 .slots > * {
   border-radius: var(--radius-full);

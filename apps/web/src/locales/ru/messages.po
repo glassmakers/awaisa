@@ -4143,6 +4143,10 @@ msgstr "Всё меню"
 msgid "Full width"
 msgstr "На всю ширину"
 
+#: src/entities/booking/ui/DateTimePicker/DateTimePicker.tsx
+msgid "fully booked"
+msgstr "всё занято"
+
 #: src/entities/business/ui/BusinessCard/LiveStatus.tsx
 msgid "Fully booked for now"
 msgstr "Ближайшие дни заняты"
