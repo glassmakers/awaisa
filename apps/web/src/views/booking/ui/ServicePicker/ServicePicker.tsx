@@ -30,9 +30,8 @@ interface ServicePickerProps {
   soonLabel: (serviceId: string) => string | null
 }
 
-// Services as picture cards two a row: the photo on top (people pick a haircut by how it looks),
-// the words under it on the card's surface, the first free time as a green dot and plain text.
-// A native radio covers each card; the chosen one is ringed and checked.
+// Services as the catalog's picture cards, two a row: people pick a haircut by how it looks, the
+// way they found it. A native radio covers each card; the chosen one is ringed and checked.
 export const ServicePicker = ({
   services,
   categories,
@@ -91,20 +90,14 @@ export const ServicePicker = ({
               key={service.id}
               className={styles.card}
               data-card=''
+              data-picture-frame=''
               data-chosen={isChosen || undefined}
+              style={tint}
             >
-              <span className={styles.media} data-picture-frame='' style={tint}>
-                {picture && (
-                  // biome-ignore lint/performance/noImgElement: hotlinked and API pictures, sized here
-                  <img {...gridImage(picture)} alt='' className={styles.image} data-card-media='' />
-                )}
-                {service.isPopular && (
-                  <span className={styles.hit} aria-hidden>
-                    <Fire weight='fill' />
-                  </span>
-                )}
-                <Check className={styles.check} aria-hidden />
-              </span>
+              {picture && (
+                // biome-ignore lint/performance/noImgElement: hotlinked and API pictures, sized here
+                <img {...gridImage(picture)} alt='' className={styles.image} data-card-media='' />
+              )}
               <input
                 type={isMultiple ? 'checkbox' : 'radio'}
                 name='service'
@@ -116,6 +109,12 @@ export const ServicePicker = ({
                 }}
                 aria-label={`${service.name}, ${format.price(service.price)}, ${format.duration(service.durationMinutes)}`}
               />
+              {service.isPopular && (
+                <span className={styles.hit} aria-hidden>
+                  <Fire weight='fill' />
+                </span>
+              )}
+              <Check className={styles.check} aria-hidden />
               <span className={styles.caption}>
                 <span className={styles.name}>{service.name}</span>
                 <span className={styles.meta}>
