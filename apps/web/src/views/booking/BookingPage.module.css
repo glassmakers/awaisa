@@ -513,13 +513,15 @@ button.fieldRow {
   font-variant-numeric: tabular-nums;
 }
 
-/* The row being typed in lights up, so the next field is easy to find. */
+/* The row being typed in lights up, so the next field is easy to find. The accent is mixed into
+   the plate's own surface: over a clear fill the row lost its plate and sank into the page, a
+   dark hole in the dark theme («при фокусе сильно затемняется»). */
 [id^="step-"] .group .fieldRow {
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 [id^="step-"] .group .fieldRow:focus-within {
-  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
 }
 
 /* Content fades out into the sheet's colour before it reaches the glass bar, so reviews and
