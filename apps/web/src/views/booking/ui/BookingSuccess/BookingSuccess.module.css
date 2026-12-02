@@ -66,15 +66,22 @@
   justify-content: center;
   width: 100%;
   min-height: var(--control-height-md);
-  margin-top: var(--space-4);
+  gap: 6px;
+  margin-top: var(--space-2);
   padding: 0 var(--space-4);
   border: none;
   background: none;
   color: var(--color-link);
   font: inherit;
   font-size: var(--text-body);
+  font-weight: var(--font-weight-medium);
   text-align: center;
   cursor: pointer;
+}
+
+.another svg {
+  width: 18px;
+  height: 18px;
 }
 
 .another:focus-visible {
@@ -142,27 +149,52 @@
   pointer-events: none;
 }
 
-/* The one line of actions: My bookings takes the room, the glyph capsule beside it is as tall
-   (44pt: the glyphs grow from the kit's 36 to 40). */
-.actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
+/* One wide «My bookings» under the ticket, as wide as it. */
+.myBookings {
   width: 100%;
-  margin-top: var(--space-6);
+  margin-top: var(--space-5);
 }
 
-.another + .actions {
-  margin-top: var(--space-2);
+/* What is done with the visit, at the ticket's foot like a pass in Wallet: three labelled
+   actions in the link colour, hairlines between them and above. They sit over the ticket's own
+   stretched «Show ticket» button. */
+.ticketActions {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  width: 100%;
 }
 
-.actions .primaryAction {
-  flex: 1;
-  height: var(--control-height-md);
+.ticketActions > * + * {
+  border-left: 0.5px solid var(--color-border);
+}
+
+.ticketAction {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
   min-height: var(--control-height-md);
+  padding: 0 var(--space-1);
+  border: none;
+  background: transparent;
+  color: var(--color-link);
+  white-space: nowrap;
+  font: inherit;
+  font-size: var(--text-footnote);
+  font-weight: var(--font-weight-medium);
+  cursor: pointer;
 }
 
-.actions [role="group"] :is(button, a) {
-  width: 40px;
-  height: 40px;
+.ticketAction svg {
+  width: 18px;
+  height: 18px;
+}
+
+.ticketAction:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
 }

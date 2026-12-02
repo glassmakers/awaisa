@@ -9,6 +9,19 @@ type BookingDay = {
   dayOfMonth: number
   isToday: boolean
   isClosed?: boolean
+  /** How full the day already is, in quarters (0-4) for the card's load lines; absent while unknown. */
+  loadQuarters?: number
+}
+
+const LOAD_QUARTERS = 4
+
+/** A day's load as filled lines out of four: all four only when nothing is free, never four
+    while a time is left, at least one once a quarter of the day is gone. */
+const toLoadQuarters = ({ load, free }: { load: number | null; free: number }) => {
+  if (load === null) return undefined
+  if (free === 0) return LOAD_QUARTERS
+
+  return Math.min(LOAD_QUARTERS - 1, Math.round(load * LOAD_QUARTERS))
 }
 
 const toDayKey = (date: Date) =>
@@ -61,6 +74,7 @@ const getSpecialistLabel = (catalog: Catalog, id: string | null, t: Translate) =
 
 export type { BookingDay }
 export {
+  LOAD_QUARTERS,
   addDayKey,
   findService,
   findSpecialist,
@@ -70,4 +84,5 @@ export {
   getDaysAround,
   getUpcomingDays,
   toDayKey,
+  toLoadQuarters,
 }

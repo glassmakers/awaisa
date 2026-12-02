@@ -247,6 +247,15 @@ type Availability = {
   slots: TimeSlot[]
 }
 
+/** How full a day already is for the chosen service and master (the day cards' load lines):
+    `load` is the share of the day's times already taken (0-1), `free` how many are still free;
+    null when the place is closed that day. */
+type DayLoad = {
+  date: string
+  load: number | null
+  free: number
+}
+
 type BookingStatus = 'confirmed' | 'cancelled'
 
 // One service of a visit; a visit may have several, done one after another by one master.
@@ -2206,6 +2215,7 @@ export type {
   WorkingDay,
   AdminSchedule,
   Availability,
+  DayLoad,
   Booking,
   BookingStatus,
   Catalog,

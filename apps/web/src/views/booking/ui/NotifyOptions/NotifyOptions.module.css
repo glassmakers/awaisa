@@ -4,11 +4,13 @@
   gap: var(--space-2);
 }
 
+/* The form's own group of plates (Figma «List row»): rows 2pt apart, the group rounded outside,
+   no hairlines, no shadow. */
 .list {
+  display: grid;
+  gap: var(--plate-gap);
   overflow: hidden;
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  border-radius: var(--radius-group);
 }
 
 .row {
@@ -17,18 +19,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 52px;
-  padding: var(--space-1) var(--space-4);
-}
-
-.row + .row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 0.5px;
-  background: var(--color-border);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4) var(--space-1) 20px;
+  border-radius: var(--radius-plate);
+  background: var(--color-surface);
 }
 
 .labelText {
@@ -38,7 +32,7 @@
 }
 
 .label {
-  font-size: var(--text-body);
+  font-size: var(--text-input);
 }
 
 .sublabel {
@@ -54,6 +48,8 @@
   min-height: var(--control-height-md);
   color: var(--color-muted-foreground);
   font-size: var(--text-footnote);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-footnote-line-height);
   list-style: none;
   cursor: pointer;
 }
@@ -65,7 +61,7 @@
 .change {
   flex-shrink: 0;
   color: var(--color-link);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .group[open] .change {

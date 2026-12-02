@@ -76,5 +76,14 @@ const buildSlots = ({
   return slots
 }
 
+/** How full a day is: the share of its times already taken (past ones count as gone), how many
+    are still free; null when there are no times at all (closed). */
+const dayLoad = (slots: Pick<Slot, 'isAvailable'>[]) => {
+  if (slots.length === 0) return { load: null, free: 0 }
+  const free = slots.filter((slot) => slot.isAvailable).length
+
+  return { load: Math.round((1 - free / slots.length) * 100) / 100, free }
+}
+
 export type { BusyInterval, OpeningWindow, Slot }
-export { buildSlots, overlaps }
+export { buildSlots, dayLoad, overlaps }

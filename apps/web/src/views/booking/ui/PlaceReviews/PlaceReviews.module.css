@@ -1,7 +1,11 @@
+/* Figma «Review thread»: the thread on a white plate of the group's radius. */
 .reviews {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  padding: 18px 20px 28px;
+  border-radius: var(--radius-group);
+  background: var(--color-surface);
 }
 
 .head {
@@ -9,15 +13,13 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: var(--control-height-md);
 }
 
 .title {
   overflow: hidden;
-  font-size: var(--text-title3);
-  line-height: var(--text-title3-line-height);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-title);
+  font-size: var(--text-lg);
+  line-height: 26px;
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -31,18 +33,20 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  padding: 6px 0 4px;
   color: var(--color-muted-foreground);
-  font-size: var(--text-footnote);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line-height);
 }
 
 .score strong {
   color: var(--color-foreground);
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
 }
 
 .star {
-  width: 13px;
-  height: 13px;
+  width: 16px;
+  height: 16px;
   color: var(--color-rating);
 }
 

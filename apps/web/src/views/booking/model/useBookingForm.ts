@@ -13,6 +13,7 @@ import {
   saveBooking,
   saveContact,
   useAvailability,
+  useDayLoads,
 } from '@/entities/booking'
 import { findDay, weekdayOf } from '@/entities/business'
 import { useSession } from '@/entities/session'
@@ -293,6 +294,16 @@ export const useBookingForm = (business: Business, catalog: Catalog) => {
     branchId,
     chosenServiceIds.slice(1),
   )
+  const dayLoads = useDayLoads(
+    serviceId,
+    specialistId,
+    today?.dayKey ?? null,
+    branchId,
+    chosenServiceIds.slice(1),
+  )
+  const loadedDays = dayLoads
+    ? days.map((day) => ({ ...day, loadQuarters: dayLoads.get(day.key) }))
+    : days
   // Times before the visit just booked ends are not offered for another booking: shown as taken, so
   // the ruler keeps its look.
   const offeredAvailability =
@@ -802,7 +813,7 @@ export const useBookingForm = (business: Business, catalog: Catalog) => {
     combinableServices,
     specialists,
     specialistId,
-    days,
+    days: loadedDays,
     dayKey,
     availability: offeredAvailability,
     time,

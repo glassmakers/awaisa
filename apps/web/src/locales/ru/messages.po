@@ -638,6 +638,10 @@ msgstr "{hidden, plural, one {# вопрос} few {# вопроса} many {# в�
 msgid "{hidden, plural, one {# review} other {# reviews}}"
 msgstr "{hidden, plural, one {# отзыв} few {# отзыва} many {# отзывов} other {# отзыва}}"
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "{hidden} more"
+msgstr "ещё {hidden}"
+
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
 msgid "{hiddenCount, plural, one {client} other {clients}}"
 msgstr "{hiddenCount, plural, one {клиент} few {клиента} many {клиентов} other {клиента}}"
@@ -1455,6 +1459,7 @@ msgid "All set"
 msgstr "Всё готово"
 
 #: src/features/calendarFeed/ui/CalendarFeedGroup/CalendarFeedSheet.tsx
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
 msgid "All specialists"
 msgstr "Все мастера"
 
@@ -1535,8 +1540,8 @@ msgid "Another amount"
 msgstr "Ещё сумма"
 
 #: src/views/booking/ui/BookingSuccess/BookingSuccess.tsx
-msgid "Another booking at {place} · after {time} ›"
-msgstr "Ещё запись в {place} · после {time} ›"
+msgid "Another booking · after {time}"
+msgstr "Ещё запись · после {time}"
 
 #: src/views/manage/ui/Masters/MasterPaySheet.tsx
 msgid "Another rate for a service"
@@ -2162,6 +2167,10 @@ msgstr "Филиал удалён"
 #: src/views/manage/ui/BranchesTab/BranchesTab.tsx
 msgid "Branch saved"
 msgstr "Филиал сохранён"
+
+#: src/views/booking/ui/BookingTopBar/BookingTopBar.tsx
+msgid "Branch: {address}. Change"
+msgstr "Филиал: {address}. Сменить"
 
 #: src/views/manage/manageTabs.ts
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
@@ -3861,6 +3870,10 @@ msgstr "Найти услугу"
 msgid "Find a service, pick a time: no calls."
 msgstr "Найдите услугу, выберите время - без звонков."
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "Find a specialist"
+msgstr "Найти мастера"
+
 #: src/views/manage/ui/ScheduleTab.tsx
 msgid "Find room for a service"
 msgstr "Найти место под услугу"
@@ -3893,6 +3906,10 @@ msgstr "Первая строка: {values}"
 msgid "First visit"
 msgstr "Первый визит"
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "first who is free"
+msgstr "первый, кто свободен"
+
 #: src/views/manage/ui/FiscalTab/FiscalTab.tsx
 msgid "Fiscal receipts for products and paid visits."
 msgstr "Фискальные чеки на товары и оплату визитов."
@@ -3904,6 +3921,10 @@ msgstr "Фискальные чеки за визиты и продажи ухо
 #: src/views/manage/ui/ImportSheet/ImportSheet.tsx
 msgid "Fix the columns"
 msgstr "Исправить колонки"
+
+#: src/features/followMaster/ui/FollowButton.tsx
+msgid "Follow"
+msgstr "Следить"
 
 #: src/features/followMaster/ui/FollowButton.tsx
 msgid "Follow {name}"
@@ -4121,6 +4142,10 @@ msgstr "Всё меню"
 #: src/views/manage/ui/ScheduleTab.tsx
 msgid "Full width"
 msgstr "На всю ширину"
+
+#: src/entities/booking/ui/DateTimePicker/DateTimePicker.tsx
+msgid "fully booked"
+msgstr "всё занято"
 
 #: src/entities/business/ui/BusinessCard/LiveStatus.tsx
 msgid "Fully booked for now"
@@ -4660,6 +4685,10 @@ msgstr "Уже оставляли: само не скроется"
 msgid "Language"
 msgstr "Язык"
 
+#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
+msgid "Language and theme"
+msgstr "Язык и оформление"
+
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
 #: src/views/manage/ui/MailingSheet/MailingSheet.tsx
 msgid "Lapsed"
@@ -5173,7 +5202,6 @@ msgid "Monthly goal"
 msgstr "Цель на месяц"
 
 #: src/features/calendarFeed/ui/CalendarFeedGroup/CalendarFeedSheet.tsx
-#: src/views/booking/ui/BookingSuccess/BookingSuccess.tsx
 #: src/views/bookings/ui/UpcomingBooking/UpcomingBooking.tsx
 #: src/views/feed/ui/FeedActions.tsx
 #: src/views/manage/ui/BookingInspector/BookingInspector.tsx
@@ -5689,6 +5717,10 @@ msgstr "Без имени"
 #: src/views/manage/ui/Masters/MasterScheduleSheet.tsx
 msgid "No new bookings will open on these days"
 msgstr "Новые записи на эти дни не откроются"
+
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "No one by that name"
+msgstr "Никого с таким именем"
 
 #: src/views/feed/ui/WorkReviewsSheet.tsx
 msgid "No one has written about this service yet: be the first after your visit."
@@ -10231,7 +10263,6 @@ msgid "Who would you like?"
 msgstr "К кому записаться?"
 
 #: src/views/booking/BookingPage.tsx
-#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
 msgid "whoever is free"
 msgstr "кто свободен"
 

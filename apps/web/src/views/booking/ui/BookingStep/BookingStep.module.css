@@ -13,9 +13,9 @@
 .eyebrow {
   margin: 0 0 calc(-1 * var(--space-3));
   color: var(--color-muted-foreground);
-  font-size: var(--text-footnote);
+  font-size: var(--text-xs);
   font-weight: var(--font-weight-medium);
-  letter-spacing: var(--tracking-caption);
+  line-height: var(--text-xs-line-height);
   text-transform: uppercase;
   font-variant-numeric: tabular-nums;
 }
@@ -25,8 +25,7 @@
   font-family: var(--font-display);
   font-size: var(--text-title1);
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-title);
-  line-height: 1.15;
+  line-height: 36px;
 }
 
 .body {

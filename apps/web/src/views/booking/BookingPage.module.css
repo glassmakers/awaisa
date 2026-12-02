@@ -9,6 +9,9 @@
   z-index: 60;
   overflow-x: hidden;
   overflow-y: auto;
+  /* The scrollbar's room stays reserved: when the form gave way to «Вы записаны» the sheet was
+     short for a moment, the bar went and came back and everything jumped sideways. */
+  scrollbar-gutter: stable;
   overscroll-behavior: contain;
   /* The browser's own scroll to a tapped field glides too: it jumped 110px at once from Name to
      Phone with the keyboard up. Scrolls the form makes itself say how they move. */
@@ -133,9 +136,8 @@
      under a short step, halfway up the panel. */
   .bar {
     position: sticky;
-    bottom: var(--space-4);
+    bottom: 0;
     padding-top: var(--space-6);
-    padding-bottom: var(--space-4);
     z-index: 40;
     margin-top: auto;
   }
@@ -147,7 +149,7 @@
   .page .bar > * {
     position: relative;
     inset: auto;
-    width: min(calc(100% - var(--space-8)), 520px);
+    width: 100%;
   }
 }
 
@@ -236,11 +238,25 @@
   font-weight: var(--font-weight-medium);
 }
 
+/* A group of plates: every row its own surface 2pt apart, the group rounded on the outside, no
+   hairlines (the new booking lists). */
 .group {
+  display: grid;
+  gap: var(--plate-gap);
   overflow: hidden;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-group);
+}
+
+.group > * {
+  border-radius: var(--radius-plate);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+}
+
+/* The note opens under its own row, on the same plate. */
+.group > .commentArea {
+  margin-top: calc(-1 * var(--plate-gap));
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
 }
 
 /* `.group .fieldRow`: stronger than the kit's Field root, whichever stylesheet loads last
@@ -251,26 +267,16 @@
   grid-template-columns: 96px minmax(0, 1fr);
   align-items: center;
   gap: 0 var(--space-3);
-  min-height: 52px;
-  padding: var(--space-1) var(--space-4);
-}
-
-.group .fieldRow + .fieldRow::before,
-.group .commentArea + .fieldRow::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 0.5px;
-  background: var(--color-border);
+  /* Figma «List row» Single: 56 tall, 20 in on the left, 16 on the right, 16pt words. */
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4) var(--space-1) 20px;
 }
 
 .group .fieldRow > label {
   padding-left: 0;
   margin: 0;
   color: var(--color-foreground);
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   font-weight: var(--font-weight-regular);
 }
 
@@ -292,20 +298,10 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  min-height: 52px;
-  padding: var(--space-1) var(--space-4);
-  font-size: var(--text-body);
+  min-height: 56px;
+  padding: var(--space-1) var(--space-4) var(--space-1) 20px;
+  font-size: var(--text-input);
   cursor: pointer;
-}
-
-.group > * + .switchRow::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 0.5px;
-  background: var(--color-border);
 }
 
 /* The booking note: a label over a multi-line field (radius 12, like iOS text views). */
@@ -335,7 +331,7 @@
   grid-template-columns: 96px minmax(0, 1fr) auto;
   width: 100%;
   border: none;
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-foreground);
   font: inherit;
   text-align: left;
@@ -346,13 +342,13 @@ button.fieldRow {
 }
 
 .extraLabel {
-  font-size: var(--text-body);
+  font-size: var(--text-input);
 }
 
 .extraValue {
   justify-self: end;
   color: var(--color-muted-foreground);
-  font-size: var(--text-body);
+  font-size: var(--text-input);
 }
 
 /* "I want this": the look as a small square on the row's right, before Remove. */
@@ -365,8 +361,8 @@ button.fieldRow {
 }
 
 .extraChevron {
-  width: 12px;
-  height: 12px;
+  width: 20px;
+  height: 20px;
   color: var(--color-tertiary-foreground);
 }
 
@@ -377,7 +373,7 @@ button.fieldRow {
   background: none;
   color: var(--color-link);
   font: inherit;
-  font-size: var(--text-body);
+  font-size: var(--text-input);
   cursor: pointer;
 }
 
@@ -388,7 +384,7 @@ button.fieldRow {
   min-height: 84px;
   padding: 0 var(--space-4) var(--space-3);
   border: none;
-  background: transparent;
+  background: var(--color-surface);
   color: var(--color-foreground);
   font: inherit;
   font-size: var(--text-input);
@@ -501,13 +497,16 @@ button.fieldRow {
 }
 
 .stackLeafMonth {
-  padding: 2px 0 1px;
-  background: var(--system-red);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 15px;
+  background: #cc2926;
   color: #fff;
-  font-size: 8px;
-  font-weight: var(--font-weight-semibold);
+  font-size: 9px;
+  font-weight: var(--font-weight-bold);
   line-height: 1;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -515,19 +514,23 @@ button.fieldRow {
   flex: 1;
   display: grid;
   place-items: center;
-  font-size: var(--text-title3);
+  color: #1c1c1f;
+  font-size: 21px;
   font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
   line-height: 1;
   font-variant-numeric: tabular-nums;
 }
 
-/* The row being typed in lights up, so the next field is easy to find. */
+/* The row being typed in lights up, so the next field is easy to find. The accent is mixed into
+   the plate's own surface: over a clear fill the row lost its plate and sank into the page, a
+   dark hole in the dark theme («при фокусе сильно затемняется»). */
 [id^="step-"] .group .fieldRow {
   transition: background-color var(--duration-fast) var(--ease-standard);
 }
 
 [id^="step-"] .group .fieldRow:focus-within {
-  background: color-mix(in srgb, var(--color-primary) 9%, transparent);
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
 }
 
 /* Content fades out into the sheet's colour before it reaches the glass bar, so reviews and

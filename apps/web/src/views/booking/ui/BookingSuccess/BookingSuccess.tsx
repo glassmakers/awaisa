@@ -4,7 +4,7 @@ import { ButtonLink } from '@awaisa/ui/Button'
 import { useToast } from '@awaisa/ui/Toast'
 import { ph } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { CalendarPlus, Check, MapPin } from '@phosphor-icons/react/ssr'
+import { CalendarPlus, Check, MapPin, Plus } from '@phosphor-icons/react/ssr'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { downloadCalendarFile, Ticket } from '@/entities/booking'
 import { useSession } from '@/entities/session'
@@ -16,7 +16,6 @@ import type { Booking } from '@/shared/api/types'
 import { Link as NextLink } from '@/shared/i18n/navigation'
 import { useFormat } from '@/shared/i18n/useFormat'
 import { getNativeApp, haptic } from '@/shared/lib/nativeBridge'
-import { GlyphButton, GlyphGroup } from '@/shared/ui/GlyphGroup/GlyphGroup'
 import { LightWave, type Point } from '@/shared/ui/LightWave/LightWave'
 import styles from './BookingSuccess.module.css'
 
@@ -117,52 +116,52 @@ export const BookingSuccess = ({ booking, onBookAnother }: BookingSuccessProps) 
       {/* The ticket itself opens the full one: details, place, download. Its own stretched
           "Show ticket" button, not a button around the whole ticket - an article inside a
           button read as one long label that did not match what is written (WCAG 2.5.3). */}
+      {/* The ticket carries what is done with the visit at its foot, like a pass in Wallet
+          (calendar, route, following the master): one block instead of a row of tiles under it
+          («слишком много чего»). The ticket itself opens the full one. */}
       <div className={styles.ticket}>
-        <Ticket booking={booking} onOpen={() => setIsTicketOpen(true)} />
+        <Ticket
+          booking={booking}
+          onOpen={() => setIsTicketOpen(true)}
+          actions={
+            <div className={styles.ticketActions}>
+              <button type='button' className={styles.ticketAction} onClick={handleAddToCalendar}>
+                <CalendarPlus aria-hidden />
+                {t`To calendar`}
+              </button>
+              {booking.business.mapUrl && (
+                <a
+                  href={booking.business.mapUrl}
+                  target='_blank'
+                  rel='noreferrer'
+                  className={styles.ticketAction}
+                >
+                  <MapPin aria-hidden />
+                  {t`Directions`}
+                </a>
+              )}
+              {/* Clients stay with their master: following brings word when the master has
+                  time. */}
+              <FollowButton
+                variant='labeled'
+                specialistId={booking.specialistId}
+                name={booking.specialistName.split(' ')[0] ?? booking.specialistName}
+              />
+            </div>
+          }
+        />
       </div>
-      {/* A service another master does is a booking of its own: one quiet row starts it here, at
-          the same place and day after this visit, the name and number kept. */}
+      <ButtonLink render={<NextLink href='/bookings' />} size='lg' className={styles.myBookings}>
+        {t`My bookings`}
+      </ButtonLink>
+      {/* A service another master does is a booking of its own: one quiet link starts it here,
+          at the same place and day after this visit, the name and number kept. */}
       {onBookAnother && (
         <button type='button' className={styles.another} onClick={onBookAnother}>
-          {t`Another booking at ${ph({ place: booking.business.name })} · after ${ph({ time: endOf(booking) })} ›`}
+          <Plus aria-hidden />
+          {t`Another booking · after ${ph({ time: endOf(booking) })}`}
         </button>
       )}
-      {/* One line of actions: the one primary My bookings and the rest as thin glyphs in one
-          capsule of the same height (calendar, route, following the master). Tiles, a link, a big
-          button and a small capsule of four sizes read as clutter. The ticket opens itself. */}
-      <div className={styles.actions}>
-        <ButtonLink
-          render={<NextLink href='/bookings' />}
-          size='md'
-          className={styles.primaryAction}
-        >
-          {t`My bookings`}
-        </ButtonLink>
-        <GlyphGroup label={t`More`}>
-          <GlyphButton
-            icon={<CalendarPlus />}
-            label={t`To calendar`}
-            onClick={handleAddToCalendar}
-          />
-          {booking.business.mapUrl && (
-            <a
-              href={booking.business.mapUrl}
-              target='_blank'
-              rel='noreferrer'
-              aria-label={t`Directions`}
-              title={t`Directions`}
-            >
-              <MapPin aria-hidden />
-            </a>
-          )}
-          {/* Clients stay with their master: following brings word when the master has time. */}
-          <FollowButton
-            variant='groupItem'
-            specialistId={booking.specialistId}
-            name={booking.specialistName.split(' ')[0] ?? booking.specialistName}
-          />
-        </GlyphGroup>
-      </div>
       {/* Guests keep bookings on this device only: say so at the moment it matters. */}
       {session.status === 'guest' && (
         <p className={styles.keep}>

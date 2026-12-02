@@ -42,3 +42,17 @@
   inset-block: min(0px, calc((100% - 44px) / 2));
   inset-inline: min(0px, calc((100% - 44px) / 2));
 }
+
+/* A menu row: the theme's thin glyph before its word, like the system's own appearance menu. */
+.menuLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.menuLabel svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--color-muted-foreground);
+}
