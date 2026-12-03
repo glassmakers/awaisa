@@ -35,6 +35,7 @@ import { FloatingToolbar } from '@/shared/ui/FloatingToolbar/FloatingToolbar'
 import { GlyphButton, GlyphGroup } from '@/shared/ui/GlyphGroup/GlyphGroup'
 import { MoreFade } from '@/shared/ui/MoreFade/MoreFade'
 import { SearchField } from '@/shared/ui/SearchField/SearchField'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import { TextTabs } from '@/shared/ui/TextTabs/TextTabs'
 import { useCanSeeMoney } from '@/views/manage/model/useManageRole'
 import { useHasFeature } from '@/views/manage/model/usePlanAccess'
@@ -254,47 +255,44 @@ export const ClientsTab = ({ slug, businessName, specialists, branches }: Client
           onToggle={() => setShown((count) => count + PAGE)}
           label={t`${plural(hiddenCount, { one: 'client', other: 'clients' })}`}
         >
-          <ul className={styles.rows}>
+          <SettingsList iconSize={40}>
             {items.slice(0, shown).map((client) => (
-              <li key={client.phone}>
-                <button
-                  type='button'
-                  className={styles.row}
-                  onClick={() => setOpenPhone(client.phone)}
-                >
-                  <PersonAvatar name={client.name || client.phone.slice(-2)} size='md' />
-                  <span className={styles.text}>
-                    <span className={styles.name}>
-                      <span className={styles.nameText}>
-                        {client.name || formatPhone(client.phone)}
+              <SettingsRow
+                key={client.phone}
+                onClick={() => setOpenPhone(client.phone)}
+                icon={<PersonAvatar name={client.name || client.phone.slice(-2)} size='md' />}
+                label={
+                  <span className={styles.name}>
+                    <span className={styles.nameText}>
+                      {client.name || formatPhone(client.phone)}
+                    </span>
+                    {client.hasNote && (
+                      <NotePencil aria-label={t`Has a note`} className={styles.noteIcon} />
+                    )}
+                    {client.noShows > 0 && (
+                      <span className={styles.noShow}>
+                        {t`${plural(client.noShows, { one: '# no-show', other: '# no-shows' })}`}
                       </span>
-                      {client.hasNote && (
-                        <NotePencil aria-label={t`Has a note`} className={styles.noteIcon} />
-                      )}
-                      {client.noShows > 0 && (
-                        <span className={styles.noShow}>
-                          {t`${plural(client.noShows, { one: '# no-show', other: '# no-shows' })}`}
-                        </span>
-                      )}
-                    </span>
-                    <span className={styles.meta}>
-                      {client.visits === 0
-                        ? t`no visits yet`
-                        : t`${plural(client.visits, { one: '# visit', other: '# visits' })}`}
-                      {client.lastVisit &&
-                        ` · ${t`last ${ph({ date: shortDate(client.lastVisit) })}`}`}
-                      {client.nextVisit &&
-                        ` · ${t`next ${ph({ date: shortDate(client.nextVisit) })}`}`}
-                    </span>
+                    )}
                   </span>
-                  <span className={styles.spent}>
-                    {client.spent ? format.price(client.spent) : ''}
-                  </span>
-                  <CaretRight aria-hidden className={styles.chevron} />
-                </button>
-              </li>
+                }
+                detail={`${
+                  client.visits === 0
+                    ? t`no visits yet`
+                    : t`${plural(client.visits, { one: '# visit', other: '# visits' })}`
+                }${client.lastVisit ? ` · ${t`last ${ph({ date: shortDate(client.lastVisit) })}`}` : ''}${
+                  client.nextVisit
+                    ? ` · ${t`next ${ph({ date: shortDate(client.nextVisit) })}`}`
+                    : ''
+                }`}
+                value={
+                  client.spent ? (
+                    <span className={styles.spent}>{format.price(client.spent)}</span>
+                  ) : undefined
+                }
+              />
             ))}
-          </ul>
+          </SettingsList>
         </MoreFade>
       )}
 

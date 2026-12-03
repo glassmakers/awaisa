@@ -8,6 +8,7 @@ import { getErrorMessage } from '@/shared/api/apiError'
 import { getNativeApp, haptic } from '@/shared/lib/nativeBridge'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import { APP_DENIED_HINT, AUDIENCE_NOTES, DENIED_HINT, INSTALL_HINT } from '../../config/copy'
 import { usePushAlerts } from '../../model/usePushAlerts'
@@ -15,13 +16,11 @@ import { usePushAlerts } from '../../model/usePushAlerts'
 interface PushAlertsGroupProps {
   /** The business's people hear about every client booking, a master only about their own. */
   audience: 'business' | 'master'
-  /** The host's list look, so the row lies on the page like the rows around it. */
-  listClassName?: string
 }
 
 // «Notify me of bookings» on this device, as a Settings row with a switch. The browser's prompt
 // comes only from this switch, never on load.
-export const PushAlertsGroup = ({ audience, listClassName }: PushAlertsGroupProps) => {
+export const PushAlertsGroup = ({ audience }: PushAlertsGroupProps) => {
   const toast = useToast()
   const { t } = useLingui()
   const { state, enable, disable } = usePushAlerts()
@@ -61,16 +60,19 @@ export const PushAlertsGroup = ({ audience, listClassName }: PushAlertsGroupProp
         <RowNote>{t(INSTALL_HINT)}</RowNote>
       ) : (
         <>
-          <div className={listClassName}>
-            <label className={sheet.row}>
-              <span className={sheet.rowLabel}>{t`Notify about bookings`}</span>
-              <Switch
-                checked={state === 'on'}
-                disabled={isBusy || state === 'denied'}
-                onCheckedChange={(isOn) => void handleChange(isOn)}
-              />
-            </label>
-          </div>
+          <SettingsList>
+            <SettingsRow
+              isControlLabel
+              label={t`Notify about bookings`}
+              end={
+                <Switch
+                  checked={state === 'on'}
+                  disabled={isBusy || state === 'denied'}
+                  onCheckedChange={(isOn) => void handleChange(isOn)}
+                />
+              }
+            />
+          </SettingsList>
           <RowNote>{t(state === 'denied' ? deniedHint : AUDIENCE_NOTES[audience])}</RowNote>
         </>
       )}

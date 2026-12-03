@@ -264,8 +264,6 @@ li + li > .place {
   margin-top: var(--space-6);
 }
 
-.alerts [data-inset],
-.alertsList > label,
-.alertsList > button {
+.alerts [data-inset] {
   padding-inline: 0;
 }

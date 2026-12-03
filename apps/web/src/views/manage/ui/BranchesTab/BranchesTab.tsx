@@ -1,11 +1,12 @@
 import { Button } from '@awaisa/ui/Button'
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight, MapPin } from '@phosphor-icons/react/ssr'
+import { MapPin } from '@phosphor-icons/react/ssr'
 import { useState } from 'react'
 import { createBranch, deleteBranch, updateBranch } from '@/shared/api/clientApi'
 import type { Branch, BranchInput } from '@/shared/api/types'
 import { formatPhone } from '@/shared/lib/formatPhone'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import { SectionHeader } from '@/views/manage/ui/SectionHeader/SectionHeader'
 import { BookingLinks } from './BookingLinks'
@@ -41,34 +42,26 @@ export const BranchesTab = ({ slug, branches, run }: BranchesTabProps) => {
         }
       />
 
-      <ul className={styles.list}>
+      <SettingsList>
         {branches.map((branch) => (
-          <li key={branch.id}>
-            <button type='button' className={styles.masterRow} onClick={() => setEditing(branch)}>
-              <span className={styles.rowIcon} data-missing={branch.latitude === null || undefined}>
-                <MapPin aria-hidden />
-              </span>
-              <span className={styles.rowBody}>
-                <span className={styles.rowTitle}>
-                  {branch.name}
-                  {branch.isActive === false && (
-                    <span className={styles.badge}>
-                      {t({ message: 'Closed', context: 'branch is closed, masculine' })}
-                    </span>
-                  )}
-                </span>
-                <span className={styles.rowMeta}>
-                  {[branch.address || t`No address`, branch.phone && formatPhone(branch.phone)]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              </span>
-              {branch.latitude === null && <span className={styles.cellMuted}>{t`No pin`}</span>}
-              <CaretRight className={styles.chevron} aria-hidden />
-            </button>
-          </li>
+          <SettingsRow
+            key={branch.id}
+            onClick={() => setEditing(branch)}
+            isDimmed={branch.isActive === false}
+            icon={<MapPin />}
+            label={branch.name}
+            detail={[
+              branch.isActive === false &&
+                t({ message: 'Closed', context: 'branch is closed, masculine' }),
+              branch.address || t`No address`,
+              branch.phone && formatPhone(branch.phone),
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+            value={branch.latitude === null && t`No pin`}
+          />
         ))}
-      </ul>
+      </SettingsList>
       <RowNote>
         {t`Without a pin a branch isn't on the map. Specialists without a branch work at all of them.`}
       </RowNote>

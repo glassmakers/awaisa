@@ -25,10 +25,6 @@
   color: var(--color-primary);
 }
 
-.packTitle {
-  flex-shrink: 0;
-}
-
 /* The menu's trigger is the whole row, like a Settings row that opens something. */
 .menuRow {
   width: 100%;
@@ -37,11 +33,6 @@
 
 .pay {
   align-self: stretch;
-}
-
-/* On the page the rows lie on the column's edge, like the rest of the cabinet's lists. */
-.packRow.packRow {
-  padding-inline: 0;
 }
 
 /* "Pay for Business": an offer card on a soft wash of the accent (the same wash as "Booking

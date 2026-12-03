@@ -1,32 +1,24 @@
 'use client'
 
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight } from '@phosphor-icons/react/ssr'
 import { useState } from 'react'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import { ROW_NOTES } from '../../config/copy'
 import type { FeedScope } from '../../lib/feedLinks'
 import { useCalendarFeed } from '../../model/useCalendarFeed'
-import styles from './CalendarFeedGroup.module.css'
 import { CalendarFeedSheet } from './CalendarFeedSheet'
 
 interface CalendarFeedGroupProps {
   scope: FeedScope
   masters?: { id: string; name: string }[]
   canSetPhones?: boolean
-  /** The host's list look, so the row lies on the page like the rows around it. */
-  listClassName?: string
 }
 
 // «Calendar on your phone ›» as a Settings row; the sheet does the rest.
-export const CalendarFeedGroup = ({
-  scope,
-  masters,
-  canSetPhones,
-  listClassName,
-}: CalendarFeedGroupProps) => {
+export const CalendarFeedGroup = ({ scope, masters, canSetPhones }: CalendarFeedGroupProps) => {
   const { t } = useLingui()
   const state = useCalendarFeed(scope)
   const [isOpen, setIsOpen] = useState(false)
@@ -36,20 +28,14 @@ export const CalendarFeedGroup = ({
   return (
     <section className={sheet.group} aria-label={t`Calendar`}>
       <SectionCaption>{t`Calendar`}</SectionCaption>
-      <div className={listClassName}>
-        <button
-          type='button'
-          className={`${sheet.row} ${styles.row}`}
+      <SettingsList>
+        <SettingsRow
           disabled={!state.feed}
           onClick={() => setIsOpen(true)}
-        >
-          <span className={sheet.rowLabel}>{t`Calendar on your phone`}</span>
-          <span className={styles.value}>
-            {state.feed?.isActive && t`Connected`}
-            <CaretRight className={styles.chevron} aria-hidden />
-          </span>
-        </button>
-      </div>
+          label={t`Calendar on your phone`}
+          value={state.feed?.isActive && t`Connected`}
+        />
+      </SettingsList>
       <RowNote>{t(ROW_NOTES[scope.kind])}</RowNote>
       {isOpen && (
         <CalendarFeedSheet
