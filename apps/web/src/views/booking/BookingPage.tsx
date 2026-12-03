@@ -70,6 +70,12 @@ const addMinutes = (time: string, minutes: number) => {
   return `${String(Math.floor(total / 60) % 24).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`
 }
 
+const DONE_PROGRESS = (['service', 'specialist', 'datetime', 'contacts'] as const).map((id) => ({
+  id,
+  isDone: true,
+  isCurrent: false,
+}))
+
 export const BookingPage = ({
   business,
   catalog,
@@ -217,7 +223,14 @@ export const BookingPage = ({
         }
       >
         <div className={styles.wash} aria-hidden />
-        <BookingTopBar business={business} isModal={isModal} />
+        {/* The same bar as over the form, every step done and the visit's address kept: a bar that
+            lost its address line and its segments at this moment jumped the screen up. */}
+        <BookingTopBar
+          business={business}
+          isModal={isModal}
+          progress={DONE_PROGRESS}
+          address={form.createdBooking.business.address}
+        />
         <Container size='md'>
           <BookingSuccess booking={form.createdBooking} onBookAnother={form.bookAnother} />
         </Container>
@@ -603,7 +616,13 @@ export const BookingPage = ({
       style={{ '--place-tint': pickTint(business.name) } as CSSProperties}
     >
       <div className={styles.wash} aria-hidden />
-      <BookingTopBar business={business} isModal={isModal} progress={progress} />
+      <BookingTopBar
+        business={business}
+        isModal={isModal}
+        progress={progress}
+        address={(chosenBranch ?? form.branches[0])?.address ?? null}
+        onChangeBranch={form.branches.length > 1 ? () => openStep('branch') : undefined}
+      />
       <Container className={styles.layout} data-reviewing={isReviewing || undefined}>
         <div className={styles.steps}>
           {isQuickShown && quickService && (
@@ -765,6 +784,7 @@ export const BookingPage = ({
                     value={form.specialistId}
                     onChange={form.selectSpecialist}
                     onReselect={form.finishEditing}
+                    serviceId={form.serviceId}
                   />
                 </BookingStep>
               )}

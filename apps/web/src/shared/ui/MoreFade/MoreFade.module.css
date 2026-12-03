@@ -30,12 +30,12 @@
   align-items: center;
   gap: 6px;
   min-height: var(--control-height-md);
-  padding: 0 var(--space-5);
+  padding: 0 18px 0 20px;
   border: none;
   border-radius: var(--radius-control);
   font: inherit;
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-input);
+  font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
   transition: scale var(--duration-fast) var(--ease-standard);
@@ -46,10 +46,11 @@
   bottom: var(--space-3);
   left: 50%;
   z-index: 4;
-  background: var(--color-elevated);
+  /* Figma «More»: a grey capsule with a hairline and a soft shadow, 16 medium. */
+  background: var(--color-background);
   box-shadow:
     inset 0 0 0 0.5px var(--color-border),
-    var(--shadow-lg);
+    0 6px 18px rgb(0 0 0 / 0.1);
   color: var(--color-foreground);
   translate: -50% 0;
 }
@@ -62,17 +63,18 @@
   z-index: 4;
   display: flex;
   margin: var(--space-3) auto 0;
-  background: var(--color-elevated);
+  /* Figma «More»: a grey capsule with a hairline and a soft shadow, 16 medium. */
+  background: var(--color-background);
   box-shadow:
     inset 0 0 0 0.5px var(--color-border),
-    var(--shadow-lg);
+    0 6px 18px rgb(0 0 0 / 0.1);
   color: var(--color-foreground);
 }
 
 .more svg,
 .less svg {
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   color: var(--color-muted-foreground);
 }
 

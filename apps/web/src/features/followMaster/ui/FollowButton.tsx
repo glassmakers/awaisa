@@ -17,8 +17,9 @@ interface FollowButtonProps {
   /** The master's first name, for the label and the toast. */
   name: string
   /** `glyph`: a round bell in a picture card's corner; `capsule`: a secondary capsule;
-      `groupItem`: a thin bell inside a `GlyphGroup` (its label in the tooltip). */
-  variant?: 'glyph' | 'capsule' | 'groupItem'
+      `groupItem`: a thin bell inside a `GlyphGroup` (its label in the tooltip); `labeled`: a
+      thin bell and a word, in a row of labelled actions (the ticket's foot). */
+  variant?: 'glyph' | 'capsule' | 'groupItem' | 'labeled'
 }
 
 // «Follow»: freed time with the master, a move to another place. Guests sign in first and
@@ -73,6 +74,23 @@ export const FollowButton = ({ specialistId, name, variant = 'capsule' }: Follow
         disabled={isBusy}
         onClick={(event) => void handleClick(event)}
       />
+    )
+  }
+
+  // A thin bell and a short word, for a row of labelled actions (the ticket's foot).
+  if (variant === 'labeled') {
+    return (
+      <button
+        type='button'
+        className={styles.labeled}
+        aria-pressed={isOn}
+        aria-label={label}
+        disabled={isBusy}
+        onClick={(event) => void handleClick(event)}
+      >
+        {isOn ? <BellRinging weight='fill' aria-hidden /> : <Bell aria-hidden />}
+        <span aria-hidden>{isOn ? t`Following` : t`Follow`}</span>
+      </button>
     )
   }
 

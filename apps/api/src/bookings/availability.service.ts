@@ -7,10 +7,10 @@ import { CatalogService } from '../catalog/catalog.service.js'
 import { MasterScheduleService } from '../catalog/master-schedule.service.js'
 import type { Service } from '../catalog/service.entity.js'
 import { addDays, businessDateTimeToUtc, toBusinessParts } from '../common/business-time.js'
-import { buildSlots, overlaps } from './availability.js'
+import { buildSlots, dayLoad, overlaps } from './availability.js'
 import { Booking } from './booking.entity.js'
 import { ANY_SPECIALIST_ID, BOOKING_DAYS_AHEAD, MAX_EXTRA_SERVICES } from './booking-rules.js'
-import type { AvailabilityQuery } from './bookings.schemas.js'
+import type { AvailabilityQuery, DayLoadsQuery } from './bookings.schemas.js'
 import {
   mastersForAll,
   noMasterMessage,
@@ -50,6 +50,81 @@ export class AvailabilityService {
     const slots = await this.buildSlotsFor(request, date, now)
 
     return { date, slots: slots.map(({ time, isAvailable }) => ({ time, isAvailable })) }
+  }
+
+  /**
+   * How full each day is for a service and master, for the day cards' load lines: the same slots
+   * as `getAvailability`, day by day up to the booking horizon, from a fixed number of queries.
+   */
+  async getDayLoads({
+    serviceId,
+    specialistId,
+    from,
+    days,
+    branchId,
+    extraServiceIds = [],
+  }: Omit<DayLoadsQuery, 'extraServiceIds'> & { extraServiceIds?: string[] }) {
+    const now = new Date()
+    const today = toBusinessParts(now).dateKey
+    const last = addDays(today, BOOKING_DAYS_AHEAD - 1)
+    const start = from < today ? today : from
+    const dates: string[] = []
+    for (let date = start; date <= last && dates.length < days; date = addDays(date, 1)) {
+      dates.push(date)
+    }
+    const first = dates[0]
+    const end = dates.at(-1)
+    if (!first || !end) return []
+
+    const request = await this.resolveRequest(
+      serviceId,
+      specialistId,
+      first,
+      now,
+      null,
+      branchId,
+      extraServiceIds,
+    )
+    const { businessId } = request.service
+    const rangeStart = businessDateTimeToUtc(first, 0)
+    const rangeEnd = businessDateTimeToUtc(end, 24 * 60)
+    const windows = await this.businesses.getOpeningWindows([businessId], dates)
+    const windowOf = (date: string) => windows.get(`${businessId}:${date}`) ?? null
+    const [busy, blocked, offHours] = await Promise.all([
+      this.busyBookings(request.specialistIds, rangeStart, rangeEnd),
+      this.timeOff
+        .createQueryBuilder('timeOff')
+        .select(['timeOff.specialistId', 'timeOff.startsAt', 'timeOff.endsAt'])
+        .where({ specialistId: In(request.specialistIds) })
+        .andWhere('timeOff.startsAt < :rangeEnd AND timeOff.endsAt > :rangeStart', {
+          rangeStart,
+          rangeEnd,
+        })
+        .getMany(),
+      this.masterSchedule.offHoursBusyMany(request.specialistIds, dates, (_id, date) =>
+        windowOf(date),
+      ),
+    ])
+    const intervals = [...busy, ...blocked, ...offHours]
+
+    return dates.map((date) => {
+      const dayStart = businessDateTimeToUtc(date, 0)
+      const dayEnd = businessDateTimeToUtc(date, 24 * 60)
+      const slots = buildSlots({
+        dateKey: date,
+        window: windowOf(date),
+        slotMinutes: request.slotMinutes,
+        now,
+        durationMinutes: request.durationMinutes,
+        bufferMinutes: request.bufferMinutes,
+        specialistIds: request.specialistIds,
+        busy: intervals.filter(
+          (interval) => interval.startsAt < dayEnd && interval.endsAt > dayStart,
+        ),
+      })
+
+      return { date, ...dayLoad(slots) }
+    })
   }
 
   /**

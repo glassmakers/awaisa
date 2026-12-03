@@ -632,6 +632,10 @@ msgstr "{hidden, plural, one {# question} other {# questions}}"
 msgid "{hidden, plural, one {# review} other {# reviews}}"
 msgstr "{hidden, plural, one {# review} other {# reviews}}"
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "{hidden} more"
+msgstr "{hidden} more"
+
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
 msgid "{hiddenCount, plural, one {client} other {clients}}"
 msgstr "{hiddenCount, plural, one {client} other {clients}}"
@@ -1449,6 +1453,7 @@ msgid "All set"
 msgstr "All set"
 
 #: src/features/calendarFeed/ui/CalendarFeedGroup/CalendarFeedSheet.tsx
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
 msgid "All specialists"
 msgstr "All specialists"
 
@@ -1529,8 +1534,8 @@ msgid "Another amount"
 msgstr "Another amount"
 
 #: src/views/booking/ui/BookingSuccess/BookingSuccess.tsx
-msgid "Another booking at {place} · after {time} ›"
-msgstr "Another booking at {place} · after {time} ›"
+msgid "Another booking · after {time}"
+msgstr "Another booking · after {time}"
 
 #: src/views/manage/ui/Masters/MasterPaySheet.tsx
 msgid "Another rate for a service"
@@ -2156,6 +2161,10 @@ msgstr "Branch deleted"
 #: src/views/manage/ui/BranchesTab/BranchesTab.tsx
 msgid "Branch saved"
 msgstr "Branch saved"
+
+#: src/views/booking/ui/BookingTopBar/BookingTopBar.tsx
+msgid "Branch: {address}. Change"
+msgstr "Branch: {address}. Change"
 
 #: src/views/manage/manageTabs.ts
 #: src/views/manage/ui/BillingTab/BillingTab.tsx
@@ -3855,6 +3864,10 @@ msgstr "Find a service"
 msgid "Find a service, pick a time: no calls."
 msgstr "Find a service, pick a time: no calls."
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "Find a specialist"
+msgstr "Find a specialist"
+
 #: src/views/manage/ui/ScheduleTab.tsx
 msgid "Find room for a service"
 msgstr "Find room for a service"
@@ -3887,6 +3900,10 @@ msgstr "First row: {values}"
 msgid "First visit"
 msgstr "First visit"
 
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "first who is free"
+msgstr "first who is free"
+
 #: src/views/manage/ui/FiscalTab/FiscalTab.tsx
 msgid "Fiscal receipts for products and paid visits."
 msgstr "Fiscal receipts for products and paid visits."
@@ -3898,6 +3915,10 @@ msgstr "Fiscal receipts for visits and sales go to the tax service by themselves
 #: src/views/manage/ui/ImportSheet/ImportSheet.tsx
 msgid "Fix the columns"
 msgstr "Fix the columns"
+
+#: src/features/followMaster/ui/FollowButton.tsx
+msgid "Follow"
+msgstr "Follow"
 
 #: src/features/followMaster/ui/FollowButton.tsx
 msgid "Follow {name}"
@@ -4115,6 +4136,10 @@ msgstr "Full menu"
 #: src/views/manage/ui/ScheduleTab.tsx
 msgid "Full width"
 msgstr "Full width"
+
+#: src/entities/booking/ui/DateTimePicker/DateTimePicker.tsx
+msgid "fully booked"
+msgstr "fully booked"
 
 #: src/entities/business/ui/BusinessCard/LiveStatus.tsx
 msgid "Fully booked for now"
@@ -4654,6 +4679,10 @@ msgstr "Kept before: won’t hide on its own"
 msgid "Language"
 msgstr "Language"
 
+#: src/views/booking/ui/BookingPreferences/BookingPreferences.tsx
+msgid "Language and theme"
+msgstr "Language and theme"
+
 #: src/views/manage/ui/ClientsTab/ClientsTab.tsx
 #: src/views/manage/ui/MailingSheet/MailingSheet.tsx
 msgid "Lapsed"
@@ -5167,7 +5196,6 @@ msgid "Monthly goal"
 msgstr "Monthly goal"
 
 #: src/features/calendarFeed/ui/CalendarFeedGroup/CalendarFeedSheet.tsx
-#: src/views/booking/ui/BookingSuccess/BookingSuccess.tsx
 #: src/views/bookings/ui/UpcomingBooking/UpcomingBooking.tsx
 #: src/views/feed/ui/FeedActions.tsx
 #: src/views/manage/ui/BookingInspector/BookingInspector.tsx
@@ -5683,6 +5711,10 @@ msgstr "No name"
 #: src/views/manage/ui/Masters/MasterScheduleSheet.tsx
 msgid "No new bookings will open on these days"
 msgstr "No new bookings will open on these days"
+
+#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
+msgid "No one by that name"
+msgstr "No one by that name"
 
 #: src/views/feed/ui/WorkReviewsSheet.tsx
 msgid "No one has written about this service yet: be the first after your visit."
@@ -10225,7 +10257,6 @@ msgid "Who would you like?"
 msgstr "Who would you like?"
 
 #: src/views/booking/BookingPage.tsx
-#: src/views/booking/ui/MasterPicker/MasterPicker.tsx
 msgid "whoever is free"
 msgstr "whoever is free"
 

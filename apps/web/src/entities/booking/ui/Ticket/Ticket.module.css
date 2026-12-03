@@ -1,6 +1,8 @@
 .wrap {
-  --stub-height: 72px;
-  --notch: 13px;
+  --stub-height: 82px;
+  /* The tear line's dash and the notches' centre, 7pt under the main part (Figma «Perforation» 14). */
+  --perforation: 7px;
+  --notch: 10px;
 
   display: flex;
   flex-direction: column;
@@ -8,7 +10,7 @@
   width: 100%;
   max-width: var(--ticket-max-width, 560px);
   /* One drop-shadow (the mask cuts box-shadow off the notches); two doubled the raster cost. */
-  filter: drop-shadow(0 8px 20px rgb(0 0 0 / 0.1));
+  filter: drop-shadow(0 12px 16px rgb(0 0 0 / 0.1)) drop-shadow(0 1px 1.5px rgb(0 0 0 / 0.05));
 }
 
 .ticket {
@@ -17,15 +19,22 @@
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  /* Figma «Pass»: a white pass, radius 24. */
+  border-radius: 24px;
+  background: var(--color-elevated);
   /* A ticket reads from its left edge, also inside a centred screen («You are booked»). */
   text-align: start;
   mask:
-    radial-gradient(circle var(--notch) at 0 calc(100% - var(--stub-height)), transparent 98%, #000)
+    radial-gradient(
+      circle var(--notch) at 0
+        calc(100% - var(--stub-height) + var(--perforation) - var(--actions-height, 0px)),
+      transparent 98%,
+      #000
+    )
     left / 51% 100% no-repeat,
     radial-gradient(
-      circle var(--notch) at 100% calc(100% - var(--stub-height)),
+      circle var(--notch) at 100%
+        calc(100% - var(--stub-height) + var(--perforation) - var(--actions-height, 0px)),
       transparent 98%,
       #000
     )
@@ -36,44 +45,47 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  padding: var(--space-4) var(--space-4) var(--space-4);
-  background:
-    radial-gradient(
-      120% 80% at 100% 0%,
-      color-mix(in srgb, var(--color-primary) 14%, transparent),
-      transparent 60%
-    ),
-    var(--color-surface);
+  padding: 14px var(--space-4) 14px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--text-footnote);
-  line-height: var(--text-footnote-line-height);
-  font-weight: var(--font-weight-semibold);
+  gap: 10px;
+  font-size: var(--text-body);
+  line-height: var(--text-body-line-height);
+  font-weight: var(--font-weight-medium);
+}
+
+/* The place's tile (Figma «Avatar» 28): the white mascot on the accent circle. */
+.brandTile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
 }
 
 .brandMark {
-  width: 18px;
-  height: 19px;
-  color: var(--color-primary);
+  width: 15px;
+  height: 16px;
+  color: var(--color-primary-foreground);
 }
 
 .kind {
   margin-left: auto;
   color: var(--color-muted-foreground);
   font-size: var(--text-xs);
+  line-height: var(--text-xs-line-height);
   font-weight: var(--font-weight-medium);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .body {
   display: flex;
-  align-items: center;
-  gap: var(--space-3);
+  align-items: flex-start;
+  gap: 14px;
 }
 
 /* A calendar icon is always square: the month band on top, the day centred under it. */
@@ -82,26 +94,28 @@
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
-  width: 60px;
+  width: 56px;
   aspect-ratio: 1;
   overflow: hidden;
-  border-radius: var(--radius-md);
-  background: var(--color-elevated);
-  box-shadow:
-    0 0 0 0.5px var(--color-border),
-    0 2px 6px rgb(0 0 0 / 0.08);
+  /* Figma «Calendar leaf» M: white in either theme, a 10% edge, its own soft shadow. */
+  border: 1px solid rgb(0 0 0 / 0.1);
+  border-radius: 15px;
+  background: #fff;
+  box-shadow: 0 2.24px 6.72px rgb(0 0 0 / 0.12);
+  color: #1c1c1f;
 }
 
 .leafMonth {
+  display: grid;
+  place-items: center;
   width: 100%;
-  padding: 2px 0;
-  background: var(--color-danger-strong);
-  color: var(--color-primary-foreground);
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-line-height);
+  height: 19px;
+  background: #cc2926;
+  color: #fff;
+  font-size: 11px;
+  line-height: 1;
   font-weight: var(--font-weight-bold);
-  text-align: center;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
 
@@ -111,10 +125,10 @@
   align-items: center;
   justify-content: center;
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 27px;
   line-height: 1;
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-tight);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
@@ -128,20 +142,21 @@
   color: var(--color-muted-foreground);
   font-size: var(--text-footnote);
   line-height: var(--text-footnote-line-height);
-  font-weight: var(--font-weight-semibold);
 }
 
 .time {
+  margin-bottom: 6px;
   font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  line-height: var(--text-2xl-line-height);
+  font-size: var(--text-title2);
+  line-height: 28px;
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-tight);
   font-variant-numeric: tabular-nums;
 }
 
 .service {
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line-height);
+  font-weight: var(--font-weight-medium);
 }
 
 .meta {
@@ -149,8 +164,8 @@
   display: -webkit-box;
   overflow: hidden;
   color: var(--color-muted-foreground);
-  font-size: var(--text-sm);
-  line-height: var(--text-sm-line-height);
+  font-size: var(--text-footnote);
+  line-height: var(--text-footnote-line-height);
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
@@ -168,34 +183,32 @@
   display: grid;
   grid-template-columns: auto auto 1fr;
   /* The captions line up across the top; the price below is taller than the number. */
-  align-content: center;
+  align-content: start;
   align-items: start;
-  gap: var(--space-5);
+  gap: var(--space-6);
   height: var(--stub-height);
-  padding: 0 var(--space-4);
+  padding: 24px var(--space-4) 14px;
 }
 
 .stub::before {
   content: "";
   position: absolute;
-  top: 0;
-  right: calc(var(--notch) + var(--space-2));
-  left: calc(var(--notch) + var(--space-2));
-  border-top: 2px dashed var(--color-border);
+  top: var(--perforation);
+  right: 20px;
+  left: 20px;
+  border-top: 1.5px dashed var(--color-border);
 }
 
 .stubInfo {
   display: flex;
   flex-direction: column;
+  gap: 2px;
 }
 
 .stubLabel {
   color: var(--color-muted-foreground);
   font-size: var(--text-xs);
   line-height: var(--text-xs-line-height);
-  font-weight: var(--font-weight-medium);
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
 }
 
 .code {
@@ -204,10 +217,10 @@
   border-radius: var(--radius-xs);
   background: none;
   font-family: var(--font-mono);
-  font-size: var(--text-footnote);
-  line-height: var(--text-footnote-line-height);
+  font-size: var(--text-input);
+  line-height: var(--text-title3-line-height);
   font-weight: var(--font-weight-medium);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-align: left;
 }
 
@@ -218,20 +231,16 @@ button.code {
 /* The price is the stub's headline (title3), the number beside it a quiet footnote. */
 .amount {
   font-family: var(--font-display);
-  font-size: var(--text-title3);
-  line-height: var(--text-title3-line-height);
+  font-size: var(--text-lg);
+  line-height: 26px;
   font-weight: var(--font-weight-bold);
-  letter-spacing: var(--tracking-title);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+/* Figma «Pass»: the currency is part of the sum, the same size and weight. */
 .amount small {
-  color: var(--color-muted-foreground);
-  font-family: var(--font-sans);
-  font-size: var(--text-footnote);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: 0;
+  font-size: inherit;
 }
 
 .oldAmount {
@@ -337,43 +346,23 @@ button.code {
   }
 }
 
-/* Narrow phones: one-line brand row, a smaller leaf and time so nothing wraps awkwardly. */
-@media (max-width: 420px) {
-  .brand > span:first-of-type {
-    overflow: hidden;
-    min-width: 0;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* One-line brand row: a long place name ends in an ellipsis before the status. */
+.brandName {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
-  .kind {
-    flex-shrink: 0;
-    font-size: 10px;
-  }
+/* Actions at the ticket's own foot, like a pass in Wallet: a hairline, then the row. Over the
+   stretched «Show the ticket» button, so they take their own taps. */
+.actions {
+  position: relative;
+  z-index: 2;
+  border-top: 0.5px solid var(--color-border);
+}
 
-  .body {
-    gap: var(--space-3);
-  }
-
-  .leaf {
-    width: 52px;
-  }
-
-  .leafDay {
-    font-size: 24px;
-  }
-
-  .time {
-    font-size: var(--text-xl);
-    line-height: var(--text-xl-line-height);
-  }
-
-  .service {
-    font-size: var(--text-sm);
-    line-height: var(--text-sm-line-height);
-  }
-
-  .meta {
-    font-size: var(--text-xs);
-  }
+/* The tear line's notches stay on the perforation when the actions row sits under the stub. */
+.ticket:has(> .actions) {
+  --actions-height: calc(var(--control-height-md) + 0.5px);
 }

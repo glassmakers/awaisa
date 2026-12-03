@@ -25,6 +25,8 @@ interface ReviewItemProps {
   authorHref?: string
   /** At the end of the name line: a quiet glyph for the viewer (the report flag). */
   headAction?: ReactNode
+  /** `lg`: the booking form's thread (Figma «Review item»: a 40pt face, 16pt name and words). */
+  size?: 'md' | 'lg'
 }
 
 const DATE_OPTIONS: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'long' }
@@ -40,12 +42,13 @@ export const ReviewItem = ({
   actions,
   authorHref,
   headAction,
+  size = 'md',
 }: ReviewItemProps) => {
   const { t } = useLingui()
   const format = useFormat()
 
   return (
-    <li className={styles.review}>
+    <li className={styles.review} data-size={size === 'lg' ? 'lg' : undefined}>
       <div className={styles.post} data-replied={review.reply || replyAction ? true : undefined}>
         {review.authorRank ? (
           // The platform's three most active clients: a laurel wreath around the face.

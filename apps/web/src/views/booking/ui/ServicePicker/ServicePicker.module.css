@@ -21,6 +21,25 @@
   display: none;
 }
 
+/* In the booking the categories are full 44pt capsules, as tall as the controls around them. */
+.chips > button {
+  flex: none;
+  min-height: var(--control-height-md);
+  padding-inline: var(--space-4);
+  border-radius: var(--radius-full);
+}
+
+/* Figma «Chip»: raised white capsules, the chosen one in the accent (not the site's inverted
+   chip). */
+.chips > button:not([aria-pressed="true"]) {
+  background: var(--color-elevated);
+}
+
+.chips > button[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-primary-foreground);
+}
+
 /* Two picture cards a row (three in a wide panel is never the case: it stays phone-wide). */
 .grid {
   display: grid;

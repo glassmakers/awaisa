@@ -5,7 +5,7 @@ import { useToast } from '@awaisa/ui/Toast'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, ph } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight, Plus, Tag } from '@phosphor-icons/react/ssr'
+import { Plus, Tag } from '@phosphor-icons/react/ssr'
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '@/shared/api/apiError'
 import {
@@ -18,6 +18,7 @@ import { refreshBusiness } from '@/shared/api/revalidate'
 import type { Catalog, Promotion, PromotionInput } from '@/shared/api/types'
 import { describePromotion } from '@/shared/lib/promotionText'
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import { SectionHeader } from '@/views/manage/ui/SectionHeader/SectionHeader'
 import { PromotionSheet } from './PromotionSheet'
@@ -102,41 +103,27 @@ export const PromotionsTab = ({ slug, catalog }: PromotionsTabProps) => {
       )}
 
       {promotions && promotions.length > 0 && (
-        <ul className={styles.list}>
+        <SettingsList>
           {promotions.map((promotion) => (
-            <li key={promotion.id}>
-              <button
-                type='button'
-                className={styles.serviceRow}
-                data-hidden={!promotion.isActive || undefined}
-                onClick={() => setEditing(promotion)}
-              >
-                <span className={styles.rowBody}>
-                  <span className={styles.rowTitle}>
-                    <Tag aria-hidden className={styles.star} />
-                    {promotion.title}
-                  </span>
-                  <span className={styles.rowMeta}>
-                    {[
-                      !promotion.isActive &&
-                        t({ message: 'Off', context: 'promotion is off, feminine' }),
-                      t(KIND_LABEL[promotion.kind]),
-                      promotion.kind === 'promo_code'
-                        ? promotion.code
-                        : describePromotion(promotion),
-                      promotion.endsOn &&
-                        t`until ${ph({ date: promotion.endsOn.split('-').reverse().join('.') })}`,
-                    ]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </span>
-                </span>
-                <span className={styles.cellValue}>−{promotion.percent}%</span>
-                <CaretRight className={styles.chevron} aria-hidden />
-              </button>
-            </li>
+            <SettingsRow
+              key={promotion.id}
+              isDimmed={!promotion.isActive}
+              onClick={() => setEditing(promotion)}
+              icon={<Tag />}
+              label={promotion.title}
+              value={`−${promotion.percent}%`}
+              detail={[
+                !promotion.isActive && t({ message: 'Off', context: 'promotion is off, feminine' }),
+                t(KIND_LABEL[promotion.kind]),
+                promotion.kind === 'promo_code' ? promotion.code : describePromotion(promotion),
+                promotion.endsOn &&
+                  t`until ${ph({ date: promotion.endsOn.split('-').reverse().join('.') })}`,
+              ]
+                .filter(Boolean)
+                .join(' · ')}
+            />
           ))}
-        </ul>
+        </SettingsList>
       )}
 
       {editing && (

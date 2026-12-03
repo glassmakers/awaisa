@@ -1,5 +1,5 @@
-/* Phones: rows right on the page (no cards, "drop the extra background wrappers"), 44pt, hairlines inset
-   past the glyph; the search floats at the window's foot. */
+/* Phones: the rows lie right on the page (`SettingsList`); the search floats at the window's foot.
+   From 1024px the list is a macOS System Settings sidebar (`isSidebarOnWide`). */
 .nav {
   display: flex;
   flex-direction: column;
@@ -18,101 +18,6 @@
   padding-inline: 0;
 }
 
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.list li + li .row::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: calc(24px + var(--space-3));
-  height: 0.5px;
-  background: var(--color-border);
-}
-
-.row {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--row-height);
-  padding: var(--space-2) 0;
-  color: var(--color-foreground);
-  font-size: var(--text-body);
-  text-decoration: none;
-  transition: background-color var(--duration-fast) var(--ease-standard);
-}
-
-@media (hover: hover) {
-  .row:hover .label {
-    color: var(--color-link);
-  }
-}
-
-.row:focus-visible {
-  outline: none;
-  border-radius: var(--radius-sm);
-  box-shadow: var(--focus-ring);
-}
-
-/* A thin glyph, all in one quiet colour, no tile behind it ("remove the background behind the icons", "make the
-   icons one colour"). */
-.glyph {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 24px;
-  color: var(--color-muted-foreground);
-  font-size: 22px;
-}
-
-.label {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  min-width: 0;
-  white-space: nowrap;
-}
-
-/* The row keeps to its column: the name and its place end in an ellipsis rather than spill. */
-.labelText,
-.place {
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.place {
-  color: var(--color-muted-foreground);
-  font-size: var(--text-footnote);
-  line-height: var(--text-footnote-line-height);
-}
-
-/* What is inside, on the row's right like iOS Settings; red when it asks for action. */
-.value {
-  flex: 0 1 auto;
-  min-width: 0;
-  max-width: 50%;
-  overflow: hidden;
-  color: var(--color-muted-foreground);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.value[data-alert] {
-  color: var(--color-danger-text);
-}
-
-.chevron {
-  flex-shrink: 0;
-  width: 14px;
-  height: 14px;
-  color: var(--color-tertiary-foreground);
-}
-
 /* Phones: the search floats across the window's foot (16pt in), like the clients' search. */
 @media (max-width: 639px) {
   .search.search {
@@ -127,7 +32,6 @@
   }
 }
 
-/* Wide screens: macOS System Settings sidebar - small rows, the open one on a fill. */
 @media (min-width: 1024px) {
   .nav {
     gap: var(--space-5);
@@ -143,82 +47,5 @@
     font-size: var(--text-xs);
     font-weight: var(--font-weight-semibold);
     text-transform: none;
-  }
-
-  .list li + li .row::before {
-    display: none;
-  }
-
-  .row {
-    gap: var(--space-2);
-    min-height: 36px;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-md);
-  }
-
-  .row:hover {
-    background: var(--color-fill);
-  }
-
-  .row:hover .label {
-    color: inherit;
-  }
-
-  .row[aria-current="page"] {
-    background: var(--color-fill);
-    font-weight: var(--font-weight-semibold);
-  }
-
-  .row[aria-current="page"] .glyph {
-    color: var(--color-foreground);
-  }
-
-  /* The muted value on the chosen row's fill read 4.2:1, under AA for its 13px. */
-  .row[aria-current="page"] .value:not([data-alert]) {
-    color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
-  }
-
-  .glyph {
-    width: 20px;
-    font-size: 18px;
-  }
-
-  .chevron {
-    display: none;
-  }
-
-  .value {
-    font-size: var(--text-footnote);
-  }
-}
-
-/* A 44pt tap target around the smaller row, invisible (WCAG 2.5.8 and our 44pt rule). */
-.row::after {
-  content: "";
-  position: absolute;
-  inset-block: min(0px, calc((100% - 44px) / 2));
-  inset-inline: 0;
-}
-
-/* "Hide or delete" opens a sheet: a button dressed as the link rows above. */
-.rowButton {
-  width: 100%;
-  border: none;
-  background: none;
-  font: inherit;
-  text-align: start;
-  cursor: pointer;
-}
-
-/* Red like "Sign out" at the foot of the profile's settings: it leads to deleting the business. */
-.danger .glyph,
-.danger .label,
-.danger .label.label {
-  color: var(--color-danger-text);
-}
-
-@media (hover: hover) {
-  .row.danger:hover .label {
-    color: var(--color-danger-text);
   }
 }

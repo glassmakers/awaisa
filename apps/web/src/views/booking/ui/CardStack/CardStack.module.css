@@ -1,7 +1,7 @@
 /* Folded, the cards lie on one another 12pt apart, the older ones a little smaller behind; fanned,
    each takes its own row. Only transforms move, so the fan is smooth on phones. */
 .stack {
-  --card-height: 72px;
+  --card-height: 76px;
   --peek: 30px;
   --gap: 8px;
 
@@ -35,10 +35,10 @@
   z-index: calc(1 + var(--i));
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 14px;
   height: var(--card-height);
-  padding: 0 var(--space-4) 0 var(--space-3);
-  border-radius: 18px;
+  padding: 0 20px 0 var(--space-4);
+  border-radius: 22px;
   --drag: 0px;
   --tilt: 0deg;
 
@@ -46,8 +46,10 @@
   color: #fff;
   /* Flat: a 3D lean (cards tilted back like on a table) made the strips that peek out hard to
      read ("the text becomes unreadable"). The older ones only a little smaller behind. */
-  transform: translate(var(--drag), calc(var(--i) * var(--spread))) rotate(var(--tilt))
-    scale(calc(1 - var(--depth) * 0.03 * (1 - var(--pull, 0))));
+  /* The cards behind are narrower (Figma «Ticket stack»: 12pt in on each side per step back), drawn
+     by the shape's inset below, not a scale: the words on them keep their size. */
+  transform: translate(var(--drag), calc(var(--i) * var(--spread))) rotate(var(--tilt));
+  --inset: calc(var(--depth) * 12px * (1 - var(--pull, 0)));
   transform-origin: top center;
   /* A soft settle, no overshoot: a bouncing spring on big cards read as jerky. Only transforms
      move (no filters), so the phone's compositor carries it. */
@@ -68,24 +70,7 @@
   transition: none;
 }
 
-/* The shadow is a plain box-shadow on a layer under the notched one: a drop-shadow filter that
-   followed the notches had to be redrawn on every frame of a move. */
-.card::after {
-  content: "";
-  position: absolute;
-  inset: 4px 10px 0;
-  z-index: -2;
-  border-radius: inherit;
-  /* Deeper cards cast a softer, wider shadow, as if further from the light. Static per card:
-     nothing to repaint while the stack moves. */
-  box-shadow: 0 calc(8px + var(--depth) * 3px) calc(18px + var(--depth) * 6px)
-    rgb(0 0 0 / max(0.08, 0.22 - var(--depth) * 0.04));
-}
-
-/* Fanned, every card lies in one plane again: one shadow for all. */
-.stack[data-fanned] .card::after {
-  box-shadow: 0 8px 18px rgb(0 0 0 / 0.22);
-}
+/* No shadow under the cards (Figma «Ticket stack» has none): the stack lies flat on the sheet. */
 
 /* Folded and movable, the stack takes the finger in every direction (swipe aside, pull down);
    the sheet still scrolls from anywhere else. */
@@ -106,7 +91,7 @@
   width: 6px;
   height: 6px;
   border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-foreground) 22%, transparent);
+  background: var(--color-muted-foreground);
   transition:
     background-color var(--duration-fast) var(--ease-standard),
     width var(--duration-fast) var(--ease-spring);
@@ -114,7 +99,6 @@
 
 .dot[data-current] {
   width: 16px;
-  background: var(--color-foreground);
 }
 
 .stack:has(.dots) {
@@ -122,6 +106,7 @@
 }
 
 .stack[data-fanned] .card {
+  --inset: 0px;
   transform: translateY(calc(var(--i) * (var(--card-height) + var(--gap))));
 }
 
@@ -129,9 +114,10 @@
 .card::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: 0 var(--inset);
   z-index: -1;
   border-radius: inherit;
+  transition: inset 460ms cubic-bezier(0.22, 1, 0.36, 1);
   /* Lightness by place in the stack: the front card the lightest, each one behind darker. */
   background: oklch(from var(--tone) calc(0.3 + var(--i) * 0.05) 0.085 h);
   mask:
@@ -160,19 +146,20 @@
 }
 
 .primary {
-  font-size: var(--text-body);
-  font-weight: var(--font-weight-semibold);
-  letter-spacing: var(--tracking-tight);
+  font-size: var(--text-input);
+  font-weight: var(--font-weight-medium);
+  line-height: var(--text-title3-line-height);
 }
 
 .secondary {
-  color: rgb(255 255 255 / 0.78);
-  font-size: var(--text-xs);
+  font-size: var(--text-body);
+  line-height: var(--text-body-line-height);
 }
 
 .trailing {
   flex: none;
-  font-weight: var(--font-weight-semibold);
+  font-size: var(--text-input);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 
@@ -256,7 +243,8 @@
   background: none;
   color: var(--color-link);
   font: inherit;
-  font-size: var(--text-footnote);
+  /* One size with the offer beside it (Figma «Offer»: 15 medium). */
+  font-size: var(--text-body);
   font-weight: var(--font-weight-medium);
   white-space: nowrap;
   cursor: pointer;
@@ -277,14 +265,24 @@
   margin-left: auto;
 }
 
-/* The offered service: its name in the link colour, the price after it as a small price tag
-   (accent at 12%, like the kit's outline button) so it reads as what it costs; first on the line,
-   from the left edge; the name is cut short only when Start over leaves it no room. */
+/* The offered service: its name in the link colour, the price after it as plain muted words
+   (a tinted price tag read as an AI-ish pill: «слишком ИИшно»); first on the line, from the left
+   edge; the name is cut short only when Start over leaves it no room. */
 .offer {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
+  font-size: var(--text-body);
+}
+
+/* Alone under the folded stack, the offer stands in the middle of the line (Figma «Stack foot»). */
+.foot:has(> :only-child) {
+  justify-content: center;
+}
+
+.foot > :only-child {
+  margin-left: 0;
 }
 
 .offerName {
@@ -295,13 +293,8 @@
 
 .offerPrice {
   flex: none;
-  padding: 2px 6px;
-  border-radius: var(--radius-full);
-  background: color-mix(in srgb, var(--color-primary) 12%, transparent);
-  color: var(--color-link);
-  font-size: var(--text-footnote);
-  line-height: var(--text-footnote-line-height);
-  font-weight: var(--font-weight-semibold);
+  color: var(--color-muted-foreground);
+  font-weight: var(--font-weight-regular);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -349,13 +342,13 @@
 .peek {
   position: absolute;
   top: 0;
-  right: var(--space-4);
-  left: var(--space-4);
+  right: calc(var(--inset) + var(--space-6));
+  left: calc(var(--inset) + var(--space-6));
   display: flex;
   align-items: center;
   gap: 6px;
   height: var(--peek);
-  font-size: var(--text-footnote);
+  font-size: var(--text-body);
   line-height: 1;
   white-space: nowrap;
   opacity: 0;
@@ -365,7 +358,6 @@
 
 .peekLabel {
   flex: none;
-  color: rgb(255 255 255 / 0.62);
 }
 
 .peekLabel::after {
@@ -374,14 +366,14 @@
 
 .peekValue {
   overflow: hidden;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   text-overflow: ellipsis;
 }
 
 .peekTrailing {
   flex: none;
   margin-left: auto;
-  font-weight: var(--font-weight-semibold);
+  font-weight: var(--font-weight-medium);
   font-variant-numeric: tabular-nums;
 }
 

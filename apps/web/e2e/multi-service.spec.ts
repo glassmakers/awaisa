@@ -195,7 +195,7 @@ test.describe('A visit of several services', () => {
       await expect(guest.getByRole('heading', { name: 'You are booked' })).toBeVisible()
 
       // One quiet row: the same place, after the manicure ends at 11:00.
-      await guest.getByRole('button', { name: /^Another booking at .+ · after 11:00/ }).click()
+      await guest.getByRole('button', { name: /^Another booking · after 11:00/ }).click()
       await expect(guest).toHaveURL(new RegExp(`date=${date}.*after=11%3A00|after=11:00`))
       await expect(steps.service.getByRole('radio', { name: /^Brows/ })).toBeVisible()
       await steps.service.getByRole('radio', { name: /^Brows/ }).click()

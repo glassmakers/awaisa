@@ -1,6 +1,6 @@
 import type { BookingChannel } from '@awaisa/contracts'
 import { z } from 'zod'
-import { MAX_EXTRA_SERVICES } from './booking-rules.js'
+import { BOOKING_DAYS_AHEAD, MAX_EXTRA_SERVICES } from './booking-rules.js'
 
 const ID_SCHEMA = z.string().trim().min(1).max(64)
 
@@ -25,6 +25,12 @@ const availabilityQuerySchema = z.object({
         .filter(Boolean),
     )
     .pipe(z.array(ID_SCHEMA).max(MAX_EXTRA_SERVICES)),
+})
+
+// The day cards' load: from a day, up to the booking horizon.
+const dayLoadsQuerySchema = availabilityQuerySchema.omit({ date: true }).extend({
+  from: DATE_SCHEMA,
+  days: z.coerce.number().int().min(1).max(BOOKING_DAYS_AHEAD).default(BOOKING_DAYS_AHEAD),
 })
 
 const BOOKING_CHANNELS = [
@@ -94,7 +100,10 @@ type CreateBookingInput = z.infer<typeof createBookingSchema>
 
 type NextFreeQuery = z.output<typeof nextFreeQuerySchema>
 
+type DayLoadsQuery = z.output<typeof dayLoadsQuerySchema>
+
 export type {
+  DayLoadsQuery,
   AvailabilityQuery,
   CreateBookingInput,
   MoveByClientInput,
@@ -102,6 +111,7 @@ export type {
   ServicesNextFreeQuery,
 }
 export {
+  dayLoadsQuerySchema,
   availabilityQuerySchema,
   bookingTokenSchema,
   createBookingSchema,

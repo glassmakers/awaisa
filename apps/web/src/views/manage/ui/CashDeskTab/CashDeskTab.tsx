@@ -8,7 +8,6 @@ import { msg, ph, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import {
   ArrowsDownUp,
-  CaretRight,
   DotsThree,
   LockSimple,
   LockSimpleOpen,
@@ -50,6 +49,7 @@ import { EmptyState } from '@/shared/ui/EmptyState/EmptyState'
 import { GlyphButton, GlyphGroup } from '@/shared/ui/GlyphGroup/GlyphGroup'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import { TextTabs } from '@/shared/ui/TextTabs/TextTabs'
 import {
   describeReceipt,
@@ -320,28 +320,23 @@ export const CashDeskTab = ({ slug, business, catalog }: CashDeskTabProps) => {
       {view === 'shift' && closed.length > 0 && (
         <section className={forms.group} aria-label={t`Past shifts`}>
           <SectionCaption>{t`Past shifts`}</SectionCaption>
-          <ul className={forms.list}>
+          <SettingsList>
             {closed.map((item) => {
               const difference = describeDifference(item.difference, t, format)
               return (
-                <li key={item.id} className={`${forms.settingRow} ${styles.row}`}>
-                  <span className={`${forms.rowBody} ${styles.grow}`}>
-                    <span className={forms.rowTitle}>
-                      {formatDay(item.openedAt, locale)}, {formatTime(item.openedAt)}-
-                      {item.closedAt ? formatTime(item.closedAt) : ''}
+                <SettingsRow
+                  key={item.id}
+                  label={`${formatDay(item.openedAt, locale)}, ${formatTime(item.openedAt)}-${item.closedAt ? formatTime(item.closedAt) : ''}`}
+                  detail={`${format.price(item.openingCash)} → ${format.price(item.countedCash ?? 0)}${item.note ? ` · ${item.note}` : ''}`}
+                  value={
+                    <span className={styles.amount} data-tone={difference.tone}>
+                      {difference.text}
                     </span>
-                    <span className={forms.rowMeta}>
-                      {format.price(item.openingCash)} → {format.price(item.countedCash ?? 0)}
-                      {item.note ? ` · ${item.note}` : ''}
-                    </span>
-                  </span>
-                  <span className={styles.amount} data-tone={difference.tone}>
-                    {difference.text}
-                  </span>
-                </li>
+                  }
+                />
               )
             })}
-          </ul>
+          </SettingsList>
         </section>
       )}
 
@@ -443,30 +438,19 @@ export const CashDeskTab = ({ slug, business, catalog }: CashDeskTabProps) => {
           />
         ) : (
           <section className={forms.group} aria-label={t`Expenses`}>
-            <ul className={forms.list}>
+            <SettingsList>
               {expenses.items.map((expense) => (
-                <li key={expense.id}>
-                  <button
-                    type='button'
-                    className={forms.serviceRow}
-                    onClick={() => setEditingExpense(expense)}
-                  >
-                    <span className={`${forms.rowBody} ${styles.grow}`}>
-                      <span className={forms.rowTitle}>
-                        {expenseCategoryLabel(expense.category, t)}
-                      </span>
-                      <span className={forms.rowMeta}>
-                        {[formatDateKey(expense.date, locale), expense.note]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </span>
-                    </span>
-                    <span className={forms.cellValue}>{format.price(expense.amount)}</span>
-                    <CaretRight className={forms.chevron} aria-hidden />
-                  </button>
-                </li>
+                <SettingsRow
+                  key={expense.id}
+                  onClick={() => setEditingExpense(expense)}
+                  label={expenseCategoryLabel(expense.category, t)}
+                  detail={[formatDateKey(expense.date, locale), expense.note]
+                    .filter(Boolean)
+                    .join(' · ')}
+                  value={format.price(expense.amount)}
+                />
               ))}
-            </ul>
+            </SettingsList>
             <RowNote>
               {t`${ph({ amount: format.price(expenses.total) })} over ${ph({ days: EXPENSE_DAYS })} days. Profit by period is in "Analytics".`}
             </RowNote>
@@ -572,23 +556,28 @@ const ShiftDetails = ({ shift }: { shift: CashShift }) => {
   return (
     <>
       <section className={forms.group} aria-label={t`Cash in the shift`}>
-        <ul className={forms.list}>
+        <SettingsList>
           {lines.map((line) => (
-            <li key={line.key} className={`${forms.settingRow} ${styles.row}`}>
-              <span className={`${forms.rowTitle} ${styles.grow}`}>{line.label}</span>
-              <span className={styles.amount}>
-                {line.amount < 0 ? '−' : ''}
-                {format.price(Math.abs(line.amount))}
-              </span>
-            </li>
+            <SettingsRow
+              key={line.key}
+              label={line.label}
+              value={
+                <span className={styles.amount}>
+                  {line.amount < 0 ? '−' : ''}
+                  {format.price(Math.abs(line.amount))}
+                </span>
+              }
+            />
           ))}
-          <li className={`${forms.settingRow} ${styles.row}`}>
-            <span className={`${forms.rowTitle} ${styles.grow}`}>{t`Should be in the till`}</span>
-            <span className={styles.amount} data-strong>
-              {format.price(shift.expectedCash)}
-            </span>
-          </li>
-        </ul>
+          <SettingsRow
+            label={t`Should be in the till`}
+            value={
+              <span className={styles.amount} data-strong>
+                {format.price(shift.expectedCash)}
+              </span>
+            }
+          />
+        </SettingsList>
         <RowNote>
           {t`Cash for visits: visits marked “Arrived” during the shift at this branch.`}
         </RowNote>
@@ -596,21 +585,24 @@ const ShiftDetails = ({ shift }: { shift: CashShift }) => {
       {shift.movements.length > 0 && (
         <section className={forms.group} aria-label={t`Cash movements`}>
           <SectionCaption>{t`Cash in and out`}</SectionCaption>
-          <ul className={forms.list}>
+          <SettingsList>
             {shift.movements.map((move) => (
-              <li key={move.id} className={`${forms.settingRow} ${styles.row}`}>
-                <span className={styles.time}>{formatTime(move.createdAt)}</span>
-                <span className={`${forms.rowTitle} ${styles.grow}`}>{move.reason}</span>
-                <span
-                  className={styles.amount}
-                  data-tone={move.kind === 'out' ? undefined : 'success'}
-                >
-                  {move.kind === 'out' ? '−' : '+'}
-                  {format.price(move.amount)}
-                </span>
-              </li>
+              <SettingsRow
+                key={move.id}
+                label={move.reason}
+                detail={formatTime(move.createdAt)}
+                value={
+                  <span
+                    className={styles.amount}
+                    data-tone={move.kind === 'out' ? undefined : 'success'}
+                  >
+                    {move.kind === 'out' ? '−' : '+'}
+                    {format.price(move.amount)}
+                  </span>
+                }
+              />
             ))}
-          </ul>
+          </SettingsList>
         </section>
       )}
     </>

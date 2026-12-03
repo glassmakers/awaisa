@@ -11,6 +11,7 @@ import { formatDate, useLocale } from '@/shared/i18n'
 import { haptic } from '@/shared/lib/nativeBridge'
 import { TelegramMark } from '@/shared/ui/BrandLogo/BrandLogo'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import forms from '@/views/manage/ui/manageForms.module.css'
 import styles from './TelegramSection.module.css'
 
@@ -97,41 +98,38 @@ export const TelegramSection = ({ slug, fallback = null }: TelegramSectionProps)
   return (
     <div className={forms.group}>
       <SectionCaption>{t`Telegram notifications`}</SectionCaption>
-      <div className={forms.list}>
+      <SettingsList>
         {status.chats.map((chat) => (
-          <div key={chat.id} className={styles.row}>
-            <span className={styles.icon} aria-hidden='true'>
-              <TelegramMark />
-            </span>
-            <span className={styles.text}>
-              <span className={styles.title}>
-                {chat.username ? `@${chat.username}` : t`Telegram chat`}
-              </span>
-              <span className={styles.meta}>
-                {t`Connected ${ph({ date: formatDate(locale, chat.createdAt, { day: 'numeric', month: 'long' }) })}`}
-              </span>
-            </span>
-            <button type='button' className={styles.remove} onClick={() => handleRemove(chat.id)}>
-              {t`Disconnect`}
-            </button>
-          </div>
+          <SettingsRow
+            key={chat.id}
+            icon={<TelegramMark className={styles.mark} />}
+            label={chat.username ? `@${chat.username}` : t`Telegram chat`}
+            detail={t`Connected ${ph({ date: formatDate(locale, chat.createdAt, { day: 'numeric', month: 'long' }) })}`}
+            end={
+              <button type='button' className={styles.remove} onClick={() => handleRemove(chat.id)}>
+                {t`Disconnect`}
+              </button>
+            }
+          />
         ))}
-        {isWaiting || !link ? (
-          <span className={styles.connect} data-waiting=''>
-            {isWaiting ? t`Waiting for you to tap “Start” in Telegram…` : t`Preparing the link…`}
-          </span>
-        ) : (
-          <a
-            href={link}
-            target='_blank'
-            rel='noreferrer'
-            className={styles.connect}
-            onClick={() => waitForChat(status.chats.length)}
-          >
-            {status.chats.length > 0 ? t`Connect another chat` : t`Connect Telegram`}
-          </a>
-        )}
-      </div>
+        <li>
+          {isWaiting || !link ? (
+            <span className={styles.connect} data-waiting=''>
+              {isWaiting ? t`Waiting for you to tap “Start” in Telegram…` : t`Preparing the link…`}
+            </span>
+          ) : (
+            <a
+              href={link}
+              target='_blank'
+              rel='noreferrer'
+              className={styles.connect}
+              onClick={() => waitForChat(status.chats.length)}
+            >
+              {status.chats.length > 0 ? t`Connect another chat` : t`Connect Telegram`}
+            </a>
+          )}
+        </li>
+      </SettingsList>
       <p className={styles.footer}>
         {t`New bookings, cancellations and reviews arrive at once, the day's schedule at 9:00. In the bot: /today (today's bookings), /stop (turn off).`}
       </p>

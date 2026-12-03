@@ -5,7 +5,7 @@ import { Switch } from '@awaisa/ui/Switch'
 import { useToast } from '@awaisa/ui/Toast'
 import { ph, plural } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight, Plus } from '@phosphor-icons/react/ssr'
+import { Plus } from '@phosphor-icons/react/ssr'
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '@/shared/api/apiError'
 import {
@@ -22,6 +22,7 @@ import type { Catalog, LoyaltyOverview, SubscriptionPlan } from '@/shared/api/ty
 import { useFormat } from '@/shared/i18n'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import { SectionHeader } from '@/views/manage/ui/SectionHeader/SectionHeader'
@@ -112,23 +113,26 @@ export const LoyaltyTab = ({ slug, catalog }: LoyaltyTabProps) => {
 
       <section className={sheet.group} aria-label={t`Bonuses`}>
         <SectionCaption>{t`Bonuses`}</SectionCaption>
-        <div className={styles.list}>
-          <label className={sheet.row}>
-            <span className={sheet.rowLabel}>{t`Give bonuses`}</span>
-            <Switch
-              checked={data.bonusPercent !== null}
-              onCheckedChange={(checked) =>
-                void run(
-                  () => setBonusPercent(slug, checked ? 5 : null),
-                  checked ? t`Bonuses on` : t`Bonuses off`,
-                )
-              }
-            />
-          </label>
+        <SettingsList>
+          <SettingsRow
+            isControlLabel
+            label={t`Give bonuses`}
+            end={
+              <Switch
+                checked={data.bonusPercent !== null}
+                onCheckedChange={(checked) =>
+                  void run(
+                    () => setBonusPercent(slug, checked ? 5 : null),
+                    checked ? t`Bonuses on` : t`Bonuses off`,
+                  )
+                }
+              />
+            }
+          />
           {data.bonusPercent !== null && (
-            <div className={sheet.row}>
-              <span className={sheet.rowLabel}>{t`From each payment`}</span>
-              <span className={sheet.rowControl}>
+            <SettingsRow
+              label={t`From each payment`}
+              end={
                 <Select
                   variant='plain'
                   aria-label={t`Bonus percentage`}
@@ -138,10 +142,10 @@ export const LoyaltyTab = ({ slug, catalog }: LoyaltyTabProps) => {
                     value && void run(() => setBonusPercent(slug, value), t`Saved`)
                   }
                 />
-              </span>
-            </div>
+              }
+            />
           )}
-        </div>
+        </SettingsList>
         <RowNote>
           {data.bonusPercent !== null
             ? t`Clients get ${ph({ percent: data.bonusPercent })}% of what they pay in money and spend it on later visits: 1 bonus = 1 som.`
@@ -161,61 +165,46 @@ export const LoyaltyTab = ({ slug, catalog }: LoyaltyTabProps) => {
             {t`For example, “5 haircuts for 4”: the client pays up front, visits are redeemed in “Visit outcome”.`}
           </RowNote>
         ) : (
-          <ul className={styles.list}>
+          <SettingsList>
             {data.plans.map((plan) => (
-              <li key={plan.id}>
-                <button
-                  type='button'
-                  className={styles.serviceRow}
-                  data-hidden={!plan.isActive || undefined}
-                  onClick={() => setEditingPlan(plan)}
-                >
-                  <span className={styles.rowBody}>
-                    <span className={styles.rowTitle}>{plan.title}</span>
-                    <span className={styles.rowMeta}>
-                      {[
-                        !plan.isActive && t`Not on sale`,
-                        plan.isActive && plan.isOnline && t`Online`,
-                        t`${plural(plan.visits, { one: '# visit', other: '# visits' })}`,
-                        plan.serviceName ?? t`any service`,
-                        t`${ph({ days: plan.validDays })} days`,
-                      ]
-                        .filter(Boolean)
-                        .join(' · ')}
-                    </span>
-                  </span>
-                  <span className={styles.cellValue}>{format.price(plan.price)}</span>
-                  <CaretRight className={styles.chevron} aria-hidden />
-                </button>
-              </li>
+              <SettingsRow
+                key={plan.id}
+                isDimmed={!plan.isActive}
+                onClick={() => setEditingPlan(plan)}
+                label={plan.title}
+                value={format.price(plan.price)}
+                detail={[
+                  !plan.isActive && t`Not on sale`,
+                  plan.isActive && plan.isOnline && t`Online`,
+                  t`${plural(plan.visits, { one: '# visit', other: '# visits' })}`,
+                  plan.serviceName ?? t`any service`,
+                  t`${ph({ days: plan.validDays })} days`,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              />
             ))}
-          </ul>
+          </SettingsList>
         )}
       </section>
 
       {(canSellOnline || sale.isOnline) && (
         <section className={sheet.group} aria-label={t`Certificates online`}>
           <SectionCaption>{t`Certificates online`}</SectionCaption>
-          <div className={styles.list}>
-            <label className={sheet.row}>
-              <span className={sheet.rowLabel}>{t`Sell certificates online`}</span>
-              <Switch checked={sale.isOnline} onCheckedChange={handleOnlineChange} />
-            </label>
+          <SettingsList>
+            <SettingsRow
+              isControlLabel
+              label={t`Sell certificates online`}
+              end={<Switch checked={sale.isOnline} onCheckedChange={handleOnlineChange} />}
+            />
             {sale.isOnline && (
-              <button
-                type='button'
-                className={`${sheet.row} ${own.amountsRow}`}
+              <SettingsRow
                 onClick={() => setIsEditingAmounts(true)}
-              >
-                <span className={sheet.rowLabel}>{t`Amounts`}</span>
-                <span className={own.amounts}>
-                  {sale.amounts.map((amount) => format.amount(amount)).join(' · ')}{' '}
-                  {format.currency}
-                </span>
-                <CaretRight className={styles.chevron} aria-hidden />
-              </button>
+                label={t`Amounts`}
+                value={`${sale.amounts.map((amount) => format.amount(amount)).join(' · ')} ${format.currency}`}
+              />
             )}
-          </div>
+          </SettingsList>
           <RowNote>
             {sale.isOnline
               ? t`Clients buy on the place’s page and pay by card. The certificate appears below once paid; the code goes to the buyer and the recipient.`
@@ -236,30 +225,34 @@ export const LoyaltyTab = ({ slug, catalog }: LoyaltyTabProps) => {
             {t`A gift certificate for an amount: the client spends it in parts, the balance shows by its code.`}
           </RowNote>
         ) : (
-          <ul className={styles.list}>
+          <SettingsList>
             {data.certificates.map((certificate) => (
-              <li key={certificate.id} className={own.certificate}>
-                <span className={own.code}>{certificate.code}</span>
-                <span className={styles.rowBody}>
-                  <span className={styles.rowTitle}>{certificate.recipient || t`No name`}</span>
-                  <span className={styles.rowMeta}>
+              <SettingsRow
+                key={certificate.id}
+                label={certificate.recipient || t`No name`}
+                detail={
+                  <>
+                    <span className={own.code}>{certificate.code}</span>
+                    {' · '}
                     {certificate.expiresOn
                       ? t`until ${ph({ date: certificate.expiresOn.split('-').reverse().join('.') })}`
                       : t`no expiry`}
-                  </span>
-                </span>
-                <span className={styles.cellValue}>
-                  {format.price(certificate.balance)}
-                  {certificate.balance !== certificate.amount && (
-                    <span className={own.of}>
-                      {' '}
-                      {t`of ${ph({ amount: format.price(certificate.amount) })}`}
-                    </span>
-                  )}
-                </span>
-              </li>
+                  </>
+                }
+                value={
+                  <>
+                    {format.price(certificate.balance)}
+                    {certificate.balance !== certificate.amount && (
+                      <span className={own.of}>
+                        {' '}
+                        {t`of ${ph({ amount: format.price(certificate.amount) })}`}
+                      </span>
+                    )}
+                  </>
+                }
+              />
             ))}
-          </ul>
+          </SettingsList>
         )}
       </section>
 

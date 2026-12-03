@@ -5,7 +5,6 @@ import { useToast } from '@awaisa/ui/Toast'
 import type { MessageDescriptor } from '@lingui/core'
 import { msg, ph } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight } from '@phosphor-icons/react/ssr'
 import { useCallback, useEffect, useState } from 'react'
 import { getErrorMessage } from '@/shared/api/apiError'
 import { getFiscalSettings, listFailedReceipts, saveFiscalSettings } from '@/shared/api/clientApi'
@@ -14,6 +13,7 @@ import { useFormat } from '@/shared/i18n'
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import { ReceiptSheet } from '@/views/manage/ui/ReceiptSheet/ReceiptSheet'
@@ -125,12 +125,13 @@ export const FiscalTab = ({ slug }: FiscalTabProps) => {
 
       <section className={sheet.group} aria-label={t`Receipts`}>
         <SectionCaption>{t`Receipts`}</SectionCaption>
-        <div className={styles.list}>
-          <label className={sheet.row}>
-            <span className={sheet.rowLabel}>{t`Issue receipts`}</span>
-            <Switch checked={settings.isEnabled} onCheckedChange={toggle} />
-          </label>
-        </div>
+        <SettingsList>
+          <SettingsRow
+            isControlLabel
+            label={t`Issue receipts`}
+            end={<Switch checked={settings.isEnabled} onCheckedChange={toggle} />}
+          />
+        </SettingsList>
         <RowNote>
           {settings.isEnabled
             ? [
@@ -145,50 +146,32 @@ export const FiscalTab = ({ slug }: FiscalTabProps) => {
 
       <section className={sheet.group} aria-label={t`Details`}>
         <SectionCaption>{t`Details`}</SectionCaption>
-        <ul className={styles.list}>
+        <SettingsList>
           {rows.map((row) => (
-            <li key={row.label}>
-              <button
-                type='button'
-                className={styles.serviceRow}
-                onClick={() => setEditing('edit')}
-              >
-                <span className={styles.rowBody}>
-                  <span className={styles.rowTitle}>{row.label}</span>
-                </span>
-                <span className={styles.cellValue}>{row.value}</span>
-                <CaretRight className={styles.chevron} aria-hidden />
-              </button>
-            </li>
+            <SettingsRow
+              key={row.label}
+              onClick={() => setEditing('edit')}
+              label={row.label}
+              value={row.value}
+            />
           ))}
-        </ul>
+        </SettingsList>
       </section>
 
       {failed.length > 0 && (
         <section className={sheet.group} aria-label={t`Failed`}>
           <SectionCaption>{t`Failed · ${ph({ count: failed.length })}`}</SectionCaption>
-          <ul className={styles.list}>
+          <SettingsList>
             {failed.map((receipt) => (
-              <li key={receipt.id}>
-                <button
-                  type='button'
-                  className={styles.serviceRow}
-                  onClick={() => setOpenReceipt(receipt)}
-                >
-                  <span className={styles.rowBody}>
-                    <span className={styles.rowTitle}>
-                      {receipt.kind === 'refund' ? t`Refund` : receipt.saleId ? t`Sale` : t`Visit`}
-                      {' · '}
-                      {format.date(receipt.createdAt, WHEN_OPTIONS)}
-                    </span>
-                    <span className={styles.rowMeta}>{receipt.error}</span>
-                  </span>
-                  <span className={styles.cellValue}>{format.price(receipt.total)}</span>
-                  <CaretRight className={styles.chevron} aria-hidden />
-                </button>
-              </li>
+              <SettingsRow
+                key={receipt.id}
+                onClick={() => setOpenReceipt(receipt)}
+                label={`${receipt.kind === 'refund' ? t`Refund` : receipt.saleId ? t`Sale` : t`Visit`} · ${format.date(receipt.createdAt, WHEN_OPTIONS)}`}
+                detail={receipt.error}
+                value={format.price(receipt.total)}
+              />
             ))}
-          </ul>
+          </SettingsList>
           <RowNote>
             {t`The till refused them 20 times in a row. Open the receipt and send it again.`}
           </RowNote>
