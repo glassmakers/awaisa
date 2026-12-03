@@ -23,12 +23,11 @@ export const NotificationsTab = ({ slug, specialists }: NotificationsTabProps) =
         title={t`Notifications`}
         description={t`New bookings, moves and cancellations: on your phone and in Telegram, as they happen.`}
       />
-      <PushAlertsGroup audience='business' listClassName={forms.list} />
+      <PushAlertsGroup audience='business' />
       <CalendarFeedGroup
         scope={{ kind: 'business', slug }}
         masters={specialists.filter((specialist) => specialist.isActive !== false)}
         canSetPhones
-        listClassName={forms.list}
       />
       <TelegramSection
         slug={slug}

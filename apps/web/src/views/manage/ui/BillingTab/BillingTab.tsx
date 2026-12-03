@@ -21,6 +21,7 @@ import { type Format, type Translate, useFormat } from '@/shared/i18n'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
 import { SegmentedControl } from '@/shared/ui/SegmentedControl/SegmentedControl'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import { SectionHeader } from '@/views/manage/ui/SectionHeader/SectionHeader'
@@ -154,32 +155,25 @@ export const BillingTab = ({ slug }: BillingTabProps) => {
 
       <section className={sheet.group} aria-label={t`Now`}>
         <SectionCaption>{t`Now`}</SectionCaption>
-        <div className={styles.list}>
-          <div className={sheet.row}>
-            <span className={sheet.rowLabel}>{t`Specialists`}</span>
-            <span className={styles.cellValue}>
-              {of(
-                t,
-                usage.masters,
-                billing.plans.find((plan) => plan.key === access.planKey)?.maxMasters ?? null,
-              )}
-            </span>
-          </div>
-          <div className={sheet.row}>
-            <span className={sheet.rowLabel}>{t`Branches`}</span>
-            <span className={styles.cellValue}>
-              {of(
-                t,
-                usage.branches,
-                billing.plans.find((plan) => plan.key === access.planKey)?.maxBranches ?? null,
-              )}
-            </span>
-          </div>
-          <div className={sheet.row}>
-            <span className={sheet.rowLabel}>{t`SMS this month`}</span>
-            <span className={styles.cellValue}>{of(t, usage.smsSent, usage.smsAllowance)}</span>
-          </div>
-        </div>
+        <SettingsList>
+          <SettingsRow
+            label={t`Specialists`}
+            value={of(
+              t,
+              usage.masters,
+              billing.plans.find((plan) => plan.key === access.planKey)?.maxMasters ?? null,
+            )}
+          />
+          <SettingsRow
+            label={t`Branches`}
+            value={of(
+              t,
+              usage.branches,
+              billing.plans.find((plan) => plan.key === access.planKey)?.maxBranches ?? null,
+            )}
+          />
+          <SettingsRow label={t`SMS this month`} value={of(t, usage.smsSent, usage.smsAllowance)} />
+        </SettingsList>
         {usage.smsExtra > 0 && (
           <RowNote>{t`${ph({ count: usage.smsExtra })} more SMS from packs`}</RowNote>
         )}
@@ -273,24 +267,17 @@ export const BillingTab = ({ slug }: BillingTabProps) => {
       {billing.isPaymentAvailable && billing.smsPacks.length > 0 && (
         <section className={sheet.group} aria-label={t`SMS packs`}>
           <SectionCaption>{t`SMS packs`}</SectionCaption>
-          <ul className={styles.list}>
+          <SettingsList>
             {billing.smsPacks.map((pack) => (
-              <li key={pack.key}>
-                <button
-                  type='button'
-                  className={`${sheet.row} ${own.packRow}`}
-                  disabled={isPaying}
-                  onClick={() => void pay({ kind: 'sms', packKey: pack.key })}
-                >
-                  <span className={own.packTitle}>{pack.size} SMS</span>
-                  <span className={sheet.rowControl}>
-                    <span className={styles.cellValue}>{format.price(pack.price)}</span>
-                    <CaretRight className={styles.chevron} aria-hidden />
-                  </span>
-                </button>
-              </li>
+              <SettingsRow
+                key={pack.key}
+                disabled={isPaying}
+                onClick={() => void pay({ kind: 'sms', packKey: pack.key })}
+                label={`${pack.size} SMS`}
+                value={format.price(pack.price)}
+              />
             ))}
-          </ul>
+          </SettingsList>
           <RowNote>{t`Used once the month’s SMS run out, and never expire.`}</RowNote>
         </section>
       )}
@@ -298,17 +285,16 @@ export const BillingTab = ({ slug }: BillingTabProps) => {
       {billing.orders.length > 0 && (
         <section className={sheet.group} aria-label={t`Payments`}>
           <SectionCaption>{t`Payments`}</SectionCaption>
-          <ul className={styles.list}>
+          <SettingsList>
             {billing.orders.map((order) => (
-              <li key={order.id} className={sheet.row}>
-                <span className={styles.rowBody}>
-                  <span>{order.title}</span>
-                  <span className={styles.rowMeta}>{formatDay(format, order.paidAt)}</span>
-                </span>
-                <span className={styles.cellValue}>{format.price(order.amount)}</span>
-              </li>
+              <SettingsRow
+                key={order.id}
+                label={order.title}
+                detail={formatDay(format, order.paidAt)}
+                value={format.price(order.amount)}
+              />
             ))}
-          </ul>
+          </SettingsList>
         </section>
       )}
 

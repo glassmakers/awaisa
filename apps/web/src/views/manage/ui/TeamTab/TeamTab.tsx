@@ -18,6 +18,7 @@ import { maskPhoneInput } from '@/shared/lib/inputMasks'
 import { FloatingToolbar } from '@/shared/ui/FloatingToolbar/FloatingToolbar'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import { usePlanAccess } from '@/views/manage/model/usePlanAccess'
 import styles from '@/views/manage/ui/manageForms.module.css'
@@ -90,30 +91,28 @@ export const TeamTab = ({ slug }: TeamTabProps) => {
         description={t`An administrator sees the schedule, clients and reviews, without money or settings.`}
       />
       {team && (
-        <ul className={styles.list}>
+        <SettingsList iconSize={32}>
           {team.map((member) => (
-            <li key={member.id} className={own.row}>
-              <PersonAvatar name={member.name || member.phone} size='sm' />
-              <span className={styles.rowBody}>
-                <span className={styles.rowTitle}>{member.name || formatPhone(member.phone)}</span>
-                <span className={styles.rowMeta}>
-                  {member.role === 'owner' ? t`Owner` : t`Administrator`}
-                  {member.name ? ` · ${formatPhone(member.phone)}` : ''}
-                </span>
-              </span>
-              {member.role === 'admin' && (
-                <button
-                  type='button'
-                  className={own.remove}
-                  aria-label={t`Remove access: ${ph({ name: member.name || formatPhone(member.phone) })}`}
-                  onClick={() => void remove(member)}
-                >
-                  <X aria-hidden />
-                </button>
-              )}
-            </li>
+            <SettingsRow
+              key={member.id}
+              icon={<PersonAvatar name={member.name || member.phone} size='sm' />}
+              label={member.name || formatPhone(member.phone)}
+              detail={`${member.role === 'owner' ? t`Owner` : t`Administrator`}${member.name ? ` · ${formatPhone(member.phone)}` : ''}`}
+              end={
+                member.role === 'admin' && (
+                  <button
+                    type='button'
+                    className={own.remove}
+                    aria-label={t`Remove access: ${ph({ name: member.name || formatPhone(member.phone) })}`}
+                    onClick={() => void remove(member)}
+                  >
+                    <X aria-hidden />
+                  </button>
+                )
+              }
+            />
           ))}
-        </ul>
+        </SettingsList>
       )}
       {!canAdd && (
         <RowNote>

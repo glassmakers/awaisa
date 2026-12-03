@@ -4,7 +4,7 @@ import { Button } from '@awaisa/ui/Button'
 import { useToast } from '@awaisa/ui/Toast'
 import { ph } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
-import { CaretRight, Plus } from '@phosphor-icons/react/ssr'
+import { Plus } from '@phosphor-icons/react/ssr'
 import { useEffect, useState } from 'react'
 import { getErrorMessage } from '@/shared/api/apiError'
 import {
@@ -18,6 +18,7 @@ import type { Catalog, StockItem } from '@/shared/api/types'
 import { useFormat } from '@/shared/i18n'
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import sheet from '@/shared/ui/Sheet/Sheet.module.css'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import { SectionHeader } from '@/views/manage/ui/SectionHeader/SectionHeader'
@@ -87,37 +88,27 @@ export const StockTab = ({ slug, catalog }: StockTabProps) => {
         />
       ) : (
         <section className={sheet.group} aria-label={t`Items`}>
-          <ul className={styles.list}>
+          <SettingsList>
             {items.map((item) => (
-              <li key={item.id}>
-                <button
-                  type='button'
-                  className={styles.serviceRow}
-                  onClick={() => setEditing(item)}
-                >
-                  <span className={styles.rowBody}>
-                    <span className={styles.rowTitle}>{item.name}</span>
-                    <span className={styles.rowMeta}>
-                      {[
-                        item.isForSale && item.salePrice !== null
-                          ? t`sale ${ph({ price: format.price(item.salePrice) })}`
-                          : t`${ph({ price: format.price(item.unitCost) })} per ${ph({ unit: unitLabel(item.unit, t) })}`,
-                        item.materials.length > 0
-                          ? t`services: ${ph({ count: item.materials.length })}`
-                          : item.isForSale
-                            ? t`product`
-                            : t`not linked to services`,
-                      ].join(' · ')}
-                    </span>
-                  </span>
-                  <span className={styles.cellValue} data-tone={item.isLow ? 'danger' : undefined}>
-                    {formatQuantity(format, item.quantity)} {unitLabel(item.unit, t)}
-                  </span>
-                  <CaretRight className={styles.chevron} aria-hidden />
-                </button>
-              </li>
+              <SettingsRow
+                key={item.id}
+                onClick={() => setEditing(item)}
+                label={item.name}
+                value={`${formatQuantity(format, item.quantity)} ${unitLabel(item.unit, t)}`}
+                isAlert={item.isLow}
+                detail={[
+                  item.isForSale && item.salePrice !== null
+                    ? t`sale ${ph({ price: format.price(item.salePrice) })}`
+                    : t`${ph({ price: format.price(item.unitCost) })} per ${ph({ unit: unitLabel(item.unit, t) })}`,
+                  item.materials.length > 0
+                    ? t`services: ${ph({ count: item.materials.length })}`
+                    : item.isForSale
+                      ? t`product`
+                      : t`not linked to services`,
+                ].join(' · ')}
+              />
             ))}
-          </ul>
+          </SettingsList>
           <RowNote>
             {[
               low.length > 0

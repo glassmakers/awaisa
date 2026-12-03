@@ -1,0 +1,225 @@
+.list {
+  --settings-icon: 24px;
+
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list[data-icon-size="32"] {
+  --settings-icon: 32px;
+}
+
+.list[data-icon-size="40"] {
+  --settings-icon: 40px;
+}
+
+.list > li {
+  position: relative;
+}
+
+/* Hairlines between rows from the label on (past the glyph column when the rows have glyphs). */
+.list > li + li::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 0.5px;
+  background: var(--color-border);
+}
+
+.list:has(.icon) > li + li::before {
+  left: calc(var(--settings-icon) + var(--space-3));
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--row-height);
+  /* A 44pt control at the end (a plain Select) keeps the row at 52. */
+  padding: var(--space-1) 0;
+  border: none;
+  background: none;
+  color: var(--color-foreground);
+  font: inherit;
+  font-size: var(--text-body);
+  text-align: start;
+  text-decoration: none;
+}
+
+.row:is(a, button) {
+  cursor: pointer;
+}
+
+.row:disabled {
+  cursor: default;
+}
+
+.row:focus-visible,
+.stretched:focus-visible {
+  outline: none;
+  border-radius: var(--radius-sm);
+  box-shadow: var(--focus-ring);
+}
+
+/* A thin glyph (or a face), all in one quiet colour, no tile behind it. */
+.icon {
+  display: inline-grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: var(--settings-icon);
+  color: var(--color-muted-foreground);
+  font-size: 22px;
+}
+
+.label {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+/* The label keeps its one line and ends in an ellipsis rather than spill. */
+.labelText,
+.detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.detail {
+  color: var(--color-muted-foreground);
+  font-size: var(--text-footnote);
+  line-height: var(--text-footnote-line-height);
+}
+
+.value {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 60%;
+  overflow: hidden;
+  color: var(--color-muted-foreground);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-dimmed] .labelText {
+  color: var(--color-muted-foreground);
+}
+
+.value[data-alert] {
+  color: var(--color-danger-text);
+}
+
+.end {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.chevron {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+  color: var(--color-tertiary-foreground);
+}
+
+/* A link with its own control at the end takes the row up to that control. */
+.stretched {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  min-height: var(--row-height);
+  color: inherit;
+  text-decoration: none;
+}
+
+.row[data-danger] .icon,
+.row[data-danger] .label {
+  color: var(--color-danger-text);
+}
+
+/* Under a mouse the label takes the link colour; no hover fill that would cross the lines. */
+@media (hover: hover) {
+  .row:is(a, button):not(:disabled):hover .label,
+  .stretched:hover .label {
+    color: var(--color-link);
+  }
+
+  .row[data-danger]:is(a, button):hover .label {
+    color: var(--color-danger);
+  }
+}
+
+.row:is(a, button):not(:disabled):active,
+.stretched:active {
+  opacity: 0.6;
+}
+
+/* Wide screens: a macOS System Settings sidebar - small rows, the open one on a fill. */
+@media (min-width: 1024px) {
+  .list[data-sidebar] > li + li::before {
+    display: none;
+  }
+
+  .list[data-sidebar] .row {
+    gap: var(--space-2);
+    min-height: 36px;
+    padding: var(--space-1) var(--space-2);
+    border-radius: var(--radius-md);
+  }
+
+  /* A 44pt tap target around the smaller row, invisible (our 44pt rule). */
+  .list[data-sidebar] .row::after {
+    content: "";
+    position: absolute;
+    inset-block: min(0px, calc((100% - 44px) / 2));
+    inset-inline: 0;
+  }
+
+  .list[data-sidebar] .row:is(a, button):hover,
+  .list[data-sidebar] .row[aria-current="page"] {
+    background: var(--color-fill);
+  }
+
+  .list[data-sidebar] .row:is(a, button):hover .label {
+    color: inherit;
+  }
+
+  .list[data-sidebar] .row[aria-current="page"] {
+    font-weight: var(--font-weight-semibold);
+  }
+
+  .list[data-sidebar] .row[aria-current="page"] .icon {
+    color: var(--color-foreground);
+  }
+
+  /* The muted value on the chosen row's fill read 4.2:1, under AA for its 13px. */
+  .list[data-sidebar] .row[aria-current="page"] .value:not([data-alert]) {
+    color: color-mix(in srgb, var(--color-foreground) 70%, transparent);
+  }
+
+  .list[data-sidebar] .icon {
+    width: 20px;
+    font-size: 18px;
+  }
+
+  .list[data-sidebar] .chevron {
+    display: none;
+  }
+
+  .list[data-sidebar] .value {
+    font-size: var(--text-footnote);
+  }
+}

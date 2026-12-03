@@ -370,11 +370,8 @@ export const MasterDayPage = ({ slug }: MasterDayPageProps) => {
             {visitPhoto.field}
             <MasterReviews slug={slug} businessName={day.business.name} />
             <div className={styles.alerts}>
-              <PushAlertsGroup audience='master' listClassName={styles.alertsList} />
-              <CalendarFeedGroup
-                scope={{ kind: 'master', slug }}
-                listClassName={styles.alertsList}
-              />
+              <PushAlertsGroup audience='master' />
+              <CalendarFeedGroup scope={{ kind: 'master', slug }} />
             </div>
           </>
         )}

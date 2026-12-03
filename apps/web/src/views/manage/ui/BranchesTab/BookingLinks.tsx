@@ -9,6 +9,7 @@ import type { Branch } from '@/shared/api/types'
 import { copyText } from '@/shared/lib/share'
 import { RowNote } from '@/shared/ui/RowNote/RowNote'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import styles from '@/views/manage/ui/manageForms.module.css'
 import links from './BookingLinks.module.css'
 
@@ -52,28 +53,29 @@ export const BookingLinks = ({ slug, branches }: BookingLinksProps) => {
   return (
     <div className={styles.group}>
       <SectionCaption>{t`Booking links`}</SectionCaption>
-      <ul className={styles.list}>
+      <SettingsList>
         {items.map((item) => {
           const url = `${origin}${item.path}`
           return (
-            <li key={item.id} className={links.row}>
-              <span className={links.text}>
-                <span className={links.title}>{item.title}</span>
-                <span className={links.url}>{url.replace(/^https?:\/\//, '')}</span>
-              </span>
-              <button
-                type='button'
-                className={links.copy}
-                onClick={() => handleCopy(url)}
-                aria-label={t`Copy link: ${ph({ name: item.title })}`}
-              >
-                <Copy aria-hidden />
-                {t`Copy`}
-              </button>
-            </li>
+            <SettingsRow
+              key={item.id}
+              label={item.title}
+              detail={url.replace(/^https?:\/\//, '')}
+              end={
+                <button
+                  type='button'
+                  className={links.copy}
+                  onClick={() => handleCopy(url)}
+                  aria-label={t`Copy link: ${ph({ name: item.title })}`}
+                >
+                  <Copy aria-hidden />
+                  {t`Copy`}
+                </button>
+              }
+            />
           )
         })}
-      </ul>
+      </SettingsList>
       <RowNote>
         {t`Put the branch link on its 2GIS card, on Instagram or on a QR code by the door: clients land straight on booking at that branch.`}
       </RowNote>

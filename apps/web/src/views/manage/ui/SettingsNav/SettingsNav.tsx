@@ -6,7 +6,6 @@ import { useLingui } from '@lingui/react/macro'
 import type { Icon } from '@phosphor-icons/react'
 import {
   Bell,
-  CaretRight,
   Clock,
   CreditCard,
   Gift,
@@ -23,11 +22,11 @@ import { useEffect, useState } from 'react'
 import { formatWeekSchedule } from '@/entities/business'
 import { getSettingsSummary } from '@/shared/api/clientApi'
 import type { Business, Catalog, SettingsSummary } from '@/shared/api/types'
-import { Link as NextLink } from '@/shared/i18n/navigation'
 import { EmptyState } from '@/shared/ui/EmptyState/EmptyState'
 import { FloatingToolbar } from '@/shared/ui/FloatingToolbar/FloatingToolbar'
 import { SearchField } from '@/shared/ui/SearchField/SearchField'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import { type ManageTab, SETTINGS_GROUPS, type SettingsTone } from '@/views/manage/manageTabs'
 import { usePlanAccess } from '@/views/manage/model/usePlanAccess'
 import { BusinessSheet } from '@/views/manage/ui/BusinessSheet/BusinessSheet'
@@ -210,32 +209,21 @@ export const SettingsNav = ({ slug, current, business, catalog, run }: SettingsN
       })
     : null
 
-  const row = (entry: Pick<SearchEntry, 'tab' | 'label' | 'tone' | 'place'>) => {
+  const row = (entry: Pick<SearchEntry, 'tab' | 'label' | 'place'>) => {
     const Glyph = ICONS[entry.tab] ?? Storefront
     const value = values[entry.tab]
     return (
-      <li key={entry.tab}>
-        <NextLink
-          href={`/manage/${slug}?tab=${entry.tab}`}
-          scroll={false}
-          className={styles.row}
-          aria-current={current === entry.tab ? 'page' : undefined}
-        >
-          <span className={styles.glyph} data-tone={entry.tone} aria-hidden>
-            <Glyph />
-          </span>
-          <span className={styles.label}>
-            <span className={styles.labelText}>{t(entry.label)}</span>
-            {entry.place && <span className={styles.place}>{t(entry.place)}</span>}
-          </span>
-          {value && (
-            <span className={styles.value} data-alert={value.isAlert || undefined}>
-              {value.text}
-            </span>
-          )}
-          <CaretRight className={styles.chevron} aria-hidden />
-        </NextLink>
-      </li>
+      <SettingsRow
+        key={entry.tab}
+        href={`/manage/${slug}?tab=${entry.tab}`}
+        scroll={false}
+        isCurrent={current === entry.tab}
+        icon={<Glyph />}
+        label={t(entry.label)}
+        detail={entry.place && t(entry.place)}
+        value={value?.text}
+        isAlert={value?.isAlert}
+      />
     )
   }
 
@@ -252,9 +240,9 @@ export const SettingsNav = ({ slug, current, business, catalog, run }: SettingsN
       </FloatingToolbar>
       {results ? (
         results.length > 0 ? (
-          <ul className={styles.list} aria-label={t`Found`}>
+          <SettingsList isSidebarOnWide aria-label={t`Found`}>
             {results.map(row)}
-          </ul>
+          </SettingsList>
         ) : (
           <EmptyState variant='inline' title={t`Nothing found`} text={t`Try another word.`} />
         )
@@ -264,36 +252,21 @@ export const SettingsNav = ({ slug, current, business, catalog, run }: SettingsN
             <SectionCaption as='h2' className={styles.caption}>
               {t(group.label)}
             </SectionCaption>
-            <ul className={styles.list}>
-              {group.items.map((item) =>
-                row({ tab: item.value, label: item.label, tone: item.tone }),
-              )}
+            <SettingsList isSidebarOnWide>
+              {group.items.map((item) => row({ tab: item.value, label: item.label }))}
               {/* Hiding and deleting the business: a row of its own that opens its sheet, so the
                   red action is never in plain view. */}
               {group.key === 'business' && (
-                <li>
-                  <button
-                    type='button'
-                    className={`${styles.row} ${styles.rowButton} ${styles.danger}`}
-                    onClick={() => setIsBusinessSheetOpen(true)}
-                  >
-                    <span className={styles.glyph} aria-hidden>
-                      <Storefront />
-                    </span>
-                    <span className={styles.label}>
-                      <span className={styles.labelText}>{t`Hide or delete`}</span>
-                    </span>
-                    {/* Only the state that asks for attention: an open page says nothing. */}
-                    {!isPublished && (
-                      <span className={styles.value}>
-                        {t({ message: 'Hidden', context: 'status, feminine' })}
-                      </span>
-                    )}
-                    <CaretRight className={styles.chevron} aria-hidden />
-                  </button>
-                </li>
+                <SettingsRow
+                  isDanger
+                  icon={<Storefront />}
+                  label={t`Hide or delete`}
+                  // Only the state that asks for attention: an open page says nothing.
+                  value={!isPublished && t({ message: 'Hidden', context: 'status, feminine' })}
+                  onClick={() => setIsBusinessSheetOpen(true)}
+                />
               )}
-            </ul>
+            </SettingsList>
           </section>
         ))
       )}

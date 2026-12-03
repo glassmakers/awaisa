@@ -1,29 +1,6 @@
-.certificate {
-  position: relative;
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: 56px;
-  padding: var(--space-2) var(--space-4);
-}
-
-.certificate + .certificate::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: var(--space-4);
-  height: 0.5px;
-  background: var(--color-border);
-}
-
+/* The certificate's code in its row's detail line: mono, spaced, so it reads out letter by letter. */
 .code {
-  padding: 4px var(--space-2);
-  border-radius: var(--radius-xs);
-  background: var(--color-fill);
   font-family: var(--font-mono);
-  font-size: var(--text-footnote);
   font-weight: var(--font-weight-semibold);
   letter-spacing: 0.06em;
 }
@@ -64,19 +41,4 @@
 .remove:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
-}
-
-.amounts {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-muted-foreground);
-  text-align: right;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-/* A button row lies on the cabinet's page like the label rows around it (no inset). */
-button.amountsRow {
-  padding-inline: 0;
 }

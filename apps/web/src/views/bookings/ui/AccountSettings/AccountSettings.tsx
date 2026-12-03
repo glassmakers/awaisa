@@ -8,7 +8,6 @@ import { msg, ph } from '@lingui/core/macro'
 import { useLingui } from '@lingui/react/macro'
 import {
   CalendarCheck,
-  CaretRight,
   ChartBar,
   CircleHalf,
   DownloadSimple,
@@ -35,13 +34,14 @@ import { deleteMyAccount, exportMyData, getMasterPlaces } from '@/shared/api/cli
 import { refreshBusiness } from '@/shared/api/revalidate'
 import type { MasterPlace } from '@/shared/api/types'
 import { useFormat } from '@/shared/i18n'
-import { Link as NextLink, useRouter } from '@/shared/i18n/navigation'
+import { useRouter } from '@/shared/i18n/navigation'
 import { formatPhone } from '@/shared/lib/formatPhone'
 import { useTheme } from '@/shared/lib/hooks/useTheme'
 import { saveFile } from '@/shared/lib/share'
 import type { Theme } from '@/shared/lib/theme'
 import { HoldButton } from '@/shared/ui/HoldButton/HoldButton'
 import { SectionCaption } from '@/shared/ui/SectionCaption/SectionCaption'
+import { SettingsList, SettingsRow } from '@/shared/ui/SettingsList/SettingsList'
 import { NameDialog } from '../NameDialog'
 import styles from './AccountSettings.module.css'
 
@@ -181,57 +181,43 @@ export const AccountSettings = ({ isTitleHidden = false }: AccountSettingsProps)
         </h2>
       )}
 
-      <div className={styles.list}>
-        <button type='button' className={styles.row} onClick={() => setIsNaming(true)}>
-          <span className={styles.glyph} aria-hidden>
-            <User />
-          </span>
-          <span className={styles.label}>{t`Name`}</span>
-          <span className={styles.value}>
-            {customer.name || t({ message: 'Add', context: 'empty value, prompt to fill in' })}
-          </span>
-          <CaretRight className={styles.chevron} aria-hidden />
-        </button>
-        <div className={styles.row}>
-          <span className={styles.glyph} aria-hidden>
-            <Phone />
-          </span>
-          <span className={styles.label}>{t`Phone`}</span>
-          <span className={styles.value}>{formatPhone(customer.phone)}</span>
-        </div>
-        <div className={styles.row}>
-          <span className={styles.glyph} aria-hidden>
-            <CircleHalf />
-          </span>
-          <span className={styles.label}>{t`Appearance`}</span>
-          <Select
-            variant='plain'
-            aria-label={t`Appearance`}
-            items={THEMES.map((item) => ({ ...item, label: t(item.label) }))}
-            value={theme}
-            onValueChange={(value) => value && setTheme(value as Theme)}
-          />
-        </div>
-        <div className={styles.row}>
-          <span className={styles.glyph} aria-hidden>
-            <Globe />
-          </span>
-          <span className={styles.label}>{t`Language`}</span>
-          <LanguageSwitcher variant='plain' />
-        </div>
-      </div>
+      <SettingsList>
+        <SettingsRow
+          icon={<User />}
+          label={t`Name`}
+          value={customer.name || t({ message: 'Add', context: 'empty value, prompt to fill in' })}
+          onClick={() => setIsNaming(true)}
+        />
+        <SettingsRow icon={<Phone />} label={t`Phone`} value={formatPhone(customer.phone)} />
+        <SettingsRow
+          icon={<CircleHalf />}
+          label={t`Appearance`}
+          end={
+            <Select
+              variant='plain'
+              aria-label={t`Appearance`}
+              items={THEMES.map((item) => ({ ...item, label: t(item.label) }))}
+              value={theme}
+              onValueChange={(value) => value && setTheme(value as Theme)}
+            />
+          }
+        />
+        <SettingsRow
+          icon={<Globe />}
+          label={t`Language`}
+          end={<LanguageSwitcher variant='plain' />}
+        />
+      </SettingsList>
 
       <SectionCaption className={styles.caption}>{t`Picks`}</SectionCaption>
-      <div className={styles.list}>
-        <button type='button' className={styles.row} onClick={() => setIsTuning(true)}>
-          <span className={styles.glyph} aria-hidden>
-            <Sparkle />
-          </span>
-          <span className={styles.label}>{t`For you`}</span>
-          <span className={styles.value}>{tasteSummary}</span>
-          <CaretRight className={styles.chevron} aria-hidden />
-        </button>
-      </div>
+      <SettingsList>
+        <SettingsRow
+          icon={<Sparkle />}
+          label={t`For you`}
+          value={tasteSummary}
+          onClick={() => setIsTuning(true)}
+        />
+      </SettingsList>
       <p className={styles.footnote}>
         {t`Who it is for, your interests and budget: we pick services by them in the catalogue and after booking.`}
       </p>
@@ -239,43 +225,45 @@ export const AccountSettings = ({ isTitleHidden = false }: AccountSettingsProps)
       {follows.items.length > 0 && (
         <>
           <SectionCaption className={styles.caption}>{t`My masters`}</SectionCaption>
-          <div className={styles.list}>
+          <SettingsList>
             {follows.items.map((master) => (
-              <div key={master.id} className={styles.row}>
-                <NextLink
-                  href={`/${master.business.slug}/book?specialist=${master.id}`}
-                  className={styles.followLink}
-                >
+              <SettingsRow
+                key={master.id}
+                href={`/${master.business.slug}/book?specialist=${master.id}`}
+                icon={
                   <PersonAvatar
                     name={master.name}
                     src={master.photoUrl ?? undefined}
                     size='sm'
                     className={styles.face}
                   />
-                  <span className={styles.label}>{master.name.split(' ')[0]}</span>
-                  <span className={styles.value}>{master.business.name}</span>
-                </NextLink>
-                <button
-                  type='button'
-                  className={styles.unfollow}
-                  onClick={() => void follows.unfollow(master.id)}
-                >
-                  {t`Unfollow`}
-                  <span className={styles.srOnly}>{` ${master.name}`}</span>
-                </button>
-              </div>
-            ))}
-            <label className={styles.row}>
-              <span className={styles.glyph} aria-hidden>
-                <Images />
-              </span>
-              <span className={styles.label}>{t`New works`}</span>
-              <Switch
-                checked={follows.items.every((master) => master.notifyWorks)}
-                onCheckedChange={(checked) => void followWorks(checked)}
+                }
+                label={master.name.split(' ')[0]}
+                value={master.business.name}
+                end={
+                  <button
+                    type='button'
+                    className={styles.unfollow}
+                    onClick={() => void follows.unfollow(master.id)}
+                  >
+                    {t`Unfollow`}
+                    <span className={styles.srOnly}>{` ${master.name}`}</span>
+                  </button>
+                }
               />
-            </label>
-          </div>
+            ))}
+            <SettingsRow
+              isControlLabel
+              icon={<Images />}
+              label={t`New works`}
+              end={
+                <Switch
+                  checked={follows.items.every((master) => master.notifyWorks)}
+                  onCheckedChange={(checked) => void followWorks(checked)}
+                />
+              }
+            />
+          </SettingsList>
           <p className={styles.footnote}>
             {t`We will write when a master has free time or moves to another place. At most once a week.`}
           </p>
@@ -283,85 +271,52 @@ export const AccountSettings = ({ isTitleHidden = false }: AccountSettingsProps)
       )}
 
       <SectionCaption className={styles.caption}>{t`Business`}</SectionCaption>
-      <div className={styles.list}>
+      <SettingsList>
         {places.length > 0 && (
-          <NextLink href='/master' className={styles.row}>
-            <span className={styles.glyph} aria-hidden>
-              <CalendarCheck />
-            </span>
-            <span className={styles.label}>{t`My day`}</span>
-            <span className={styles.value}>
-              {places.length === 1
+          <SettingsRow
+            href='/master'
+            icon={<CalendarCheck />}
+            label={t`My day`}
+            value={
+              places.length === 1
                 ? places[0]?.businessName
-                : t`${ph({ count: places.length })} places`}
-            </span>
-            <CaretRight className={styles.chevron} aria-hidden />
-          </NextLink>
+                : t`${ph({ count: places.length })} places`
+            }
+          />
         )}
-        <NextLink href='/manage' className={styles.row}>
-          <span className={styles.glyph} aria-hidden>
-            <Storefront />
-          </span>
-          <span className={styles.label}>{t`My businesses`}</span>
-          <CaretRight className={styles.chevron} aria-hidden />
-        </NextLink>
-        <NextLink href='/business/new' className={styles.row}>
-          <span className={styles.glyph} aria-hidden>
-            <PlusCircle />
-          </span>
-          <span className={styles.label}>{t`Add your business`}</span>
-          <CaretRight className={styles.chevron} aria-hidden />
-        </NextLink>
+        <SettingsRow href='/manage' icon={<Storefront />} label={t`My businesses`} />
+        <SettingsRow href='/business/new' icon={<PlusCircle />} label={t`Add your business`} />
         {/* Platform admins: where people drop out of each scenario, on which devices. */}
         {customer.isAdmin && (
-          <NextLink href='/insights' className={styles.row}>
-            <span className={styles.glyph} aria-hidden>
-              <ChartBar />
-            </span>
-            <span className={styles.label}>{t`Funnels`}</span>
-            <CaretRight className={styles.chevron} aria-hidden />
-          </NextLink>
+          <SettingsRow href='/insights' icon={<ChartBar />} label={t`Funnels`} />
         )}
         {/* Platform admins: what viewers reported and what was decided about it. */}
         {customer.isAdmin && (
-          <NextLink href='/moderation' className={styles.row}>
-            <span className={styles.glyph} aria-hidden>
-              <Flag />
-            </span>
-            <span className={styles.label}>{t`Moderation`}</span>
-            <CaretRight className={styles.chevron} aria-hidden />
-          </NextLink>
+          <SettingsRow href='/moderation' icon={<Flag />} label={t`Moderation`} />
         )}
-      </div>
+      </SettingsList>
 
       <SectionCaption className={styles.caption}>{t`Your data`}</SectionCaption>
-      <div className={styles.list}>
-        <button
-          type='button'
-          className={styles.row}
+      <SettingsList>
+        <SettingsRow
+          icon={<DownloadSimple />}
+          label={t`Download my data`}
+          value={isExporting ? t`Preparing…` : 'JSON'}
+          hasChevron={false}
           disabled={isExporting}
           onClick={() => void handleExport()}
-        >
-          <span className={styles.glyph} aria-hidden>
-            <DownloadSimple />
-          </span>
-          <span className={styles.label}>{t`Download my data`}</span>
-          <span className={styles.value}>{isExporting ? t`Preparing…` : 'JSON'}</span>
-        </button>
+        />
         {/* Signing out is a row of this group in red, not a lone word under it (the owner: off in a
             corner it looked out of place). It signs out at once: a menu of one «Sign out of account»
             was a second tap asking the same thing (the owner: the extra confirmation was bad). */}
-        <button
-          type='button'
-          className={`${styles.row} ${styles.signOutRow}`}
+        <SettingsRow
+          isDanger
+          hasChevron={false}
+          icon={<SignOut />}
+          label={t`Sign out`}
           onClick={() => void handleSignOut()}
-        >
-          <span className={styles.glyph} aria-hidden>
-            <SignOut />
-          </span>
-          <span className={styles.label}>{t`Sign out`}</span>
-        </button>
-      </div>
+        />
+      </SettingsList>
       <p className={styles.footnote}>
         {t`Your profile, bookings, reviews, bonuses, notifications and favourites in one file.`}{' '}
         {t`Bookings made on this phone stay on it after you sign out.`}

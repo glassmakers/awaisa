@@ -12,137 +12,31 @@
   letter-spacing: var(--tracking-tight);
 }
 
-/* Settings-style inset group: rows with hairlines inset 16px. */
-.list {
-  overflow: hidden;
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
-}
-
-.list + .list {
-  margin-top: var(--space-4);
-}
-
-.list > * {
-  position: relative;
-}
-
-.list > * + *::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: calc(var(--space-4) + 24px + var(--space-3));
-  height: 0.5px;
-  background: var(--color-border);
-}
-
-.row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: 100%;
-  min-height: var(--row-height);
-  padding: 0 var(--space-4);
-  border: none;
-  background: transparent;
-  color: var(--color-foreground);
-  font: inherit;
-  font-size: var(--text-body);
-  text-align: left;
-  cursor: pointer;
-}
-
-div.row,
-.row:disabled {
-  cursor: default;
-}
-
-.label {
-  flex: 1 0 auto;
-  white-space: nowrap;
-}
-
-/* A long value ends in an ellipsis; the label keeps its one line («For» over «you» read broken). */
-.value {
-  flex: 0 1 auto;
-  min-width: 0;
-  overflow: hidden;
-  color: var(--color-muted-foreground);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.chevron {
-  flex-shrink: 0;
-  width: 13px;
-  height: 13px;
-  color: var(--color-tertiary-foreground);
-}
-
-/* «Sign out» on the page itself: the glyph lines up with the rows' glyphs above (16pt in). */
-.deleteAccount {
-  margin-top: var(--space-8);
-}
-
-/* «Sign out» is a row of the group like the others, only red: the glyph and the word. */
-.signOutRow .glyph,
-.signOutRow .label {
-  color: var(--color-danger-text);
-}
-
-/* A thin glyph per row, all in one quiet colour, no tile (the owner: no backgrounds or extra
-   colours on icons), like the cabinet's settings; the hairlines start after it. */
-.glyph {
-  display: inline-grid;
-  flex-shrink: 0;
-  place-items: center;
-  width: 24px;
-  color: var(--color-muted-foreground);
-  font-size: 22px;
+/* Group captions sit a little apart from the group above, on the rows' left edge. */
+.caption.caption {
+  margin-top: var(--space-3);
+  padding-inline: 0;
 }
 
 .footnote {
-  padding: var(--space-2) var(--space-4) 0;
+  padding-top: var(--space-2);
   color: var(--color-muted-foreground);
   font-size: var(--text-footnote);
   line-height: 1.4;
 }
 
-@media (hover: hover) {
-  .row:is(button, a):hover {
-    background: var(--color-fill);
-  }
-}
-
-/* Group captions sit a little apart from the group above. */
-.caption {
-  margin-top: var(--space-3);
-}
-
-/* A followed master: the row books them; «Unfollow» at its end lets go in one tap. */
-.followLink {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  gap: var(--space-3);
-  min-width: 0;
-  min-height: var(--row-height);
-  color: inherit;
-  text-decoration: none;
+.deleteAccount {
+  margin-top: var(--space-8);
 }
 
 /* The face takes the glyphs' 24pt column, so names line up with the labels above. */
 .face {
-  flex-shrink: 0;
   width: 24px;
   height: 24px;
 }
 
 .unfollow {
   position: relative;
-  flex-shrink: 0;
   min-height: 44px;
   padding: 0;
   border: none;
@@ -160,49 +54,4 @@ div.row,
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-/* Like the cabinet's «Settings» (the owner: settings like the dashboard's): the groups lie right
-   on the page - no card, no fill - hairlines between rows from the label on, one left edge for
-   captions, rows and footnotes; a row under the mouse takes the link colour, no hover fill. */
-.list.list {
-  overflow: visible;
-  border-radius: 0;
-  background: none;
-  box-shadow: none;
-}
-
-.list > * + *::before {
-  left: calc(24px + var(--space-3));
-}
-
-.row {
-  min-height: var(--row-height);
-  padding-inline: 0;
-}
-
-.caption.caption {
-  padding-inline: 0;
-}
-
-.footnote {
-  padding-inline: 0;
-}
-
-@media (hover: hover) {
-  .row:is(button, a):hover {
-    background: none;
-  }
-
-  .row:is(button, a):hover .label {
-    color: var(--color-link);
-  }
-
-  .signOutRow.signOutRow:hover .label {
-    color: var(--color-danger);
-  }
-}
-
-.row:is(button, a):active {
-  opacity: 0.6;
 }
