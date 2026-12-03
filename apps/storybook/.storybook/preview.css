@@ -1,0 +1,12 @@
+/* The page under every story is the app's page: its colour follows the theme's tokens. */
+html,
+body {
+  background: var(--color-background);
+  color: var(--color-foreground);
+  font-family: var(--font-sans);
+}
+
+/* Inter from @fontsource where SF Pro is missing (Linux CI, Windows), like next/font on the web. */
+:root {
+  --font-inter: "Inter Variable";
+}

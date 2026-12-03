@@ -1,0 +1,5 @@
+storybook-static/
+playwright-report/
+test-results/
+visual/__screenshots__/*
+!visual/__screenshots__/linux/

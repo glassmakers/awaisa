@@ -1,0 +1,42 @@
+{
+  "name": "storybook",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "storybook": "storybook dev -p 6006",
+    "build-storybook": "storybook build -o storybook-static",
+    "lint": "biome check .",
+    "typecheck": "tsc --noEmit",
+    "screenshots": "playwright test",
+    "screenshots:update": "sh visual/update.sh"
+  },
+  "devDependencies": {
+    "@awaisa/contracts": "workspace:*",
+    "@awaisa/region": "workspace:*",
+    "@awaisa/tokens": "workspace:*",
+    "@awaisa/ui": "workspace:*",
+    "@babel/core": "8.1.3",
+    "@base-ui/react": "^1.9.0",
+    "@biomejs/biome": "2.4.2",
+    "@fontsource-variable/inter": "^5.3.0",
+    "@lingui/babel-plugin-lingui-macro": "6.12.0",
+    "@lingui/core": "6.12.0",
+    "@lingui/react": "6.12.0",
+    "@phosphor-icons/react": "^2.1.10",
+    "@playwright/test": "^1.65.0",
+    "@storybook/addon-designs": "12.0.0",
+    "@storybook/addon-docs": "10.6.9",
+    "@storybook/addon-themes": "10.6.9",
+    "@storybook/nextjs-vite": "10.6.9",
+    "@types/node": "^20.19.43",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "next": "16.4.5",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "storybook": "10.6.9",
+    "typescript": "^5.9.3",
+    "vite": "8.3.6"
+  }
+}
